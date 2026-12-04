@@ -69,3 +69,16 @@ class RateLimitFolderTests(MediaTestCase):
         inquiry = Inquiry.objects.get()
         self.assertEqual(inquiry.plot, plot)
         self.assertFalse(inquiry.is_spam)
+
+
+class MessageLinkTests(MediaTestCase):
+    def test_links_in_the_message_never_send_it_to_spam(self):
+        from .spam import spam_reason
+        message = ('Se https://www.finn.no/realestate/1 og https://example.com/hytte og '
+                   'https://maps.google.com/x – vi driver med SEO til daglig.')
+        self.assertEqual(spam_reason({'name': 'Kari Nordmann', 'message': message}, make_form_token_in_past()), '')
+
+    def test_a_link_in_the_name_is_still_one_soft_signal(self):
+        from .spam import spam_reason
+        data = {'name': 'https://cheap.example', 'message': 'Best SEO backlinks'}
+        self.assertIn('link in name', spam_reason(data, make_form_token_in_past()))

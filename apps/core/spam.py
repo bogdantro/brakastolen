@@ -2,7 +2,8 @@
 
 Bot checks (honeypot, signed timestamp, too fast) are certain, so each one alone marks spam.
 Content checks are guesses, so it takes two or more of them together; a genuine form that was
-left open for over a week counts as one such guess, not as a bot. Spam is never
+left open for over a week counts as one such guess, not as a bot. Links in the message never
+count: buyers paste Finn ads, supplier pages and map links, and the bot checks catch the bots. Spam is never
 thrown away – it is stored in the dashboard's Spam folder with the reason.
 """
 import re
@@ -112,10 +113,9 @@ def content_signals(data):
     """Things real spam usually has. Each one alone is fine."""
     name, message = data.get('name', ''), data.get('message', '')
     signals = []
+    # Only the name: nobody's name is a link. The message may hold as many links as the buyer likes.
     if untrusted_link_count(name):
         signals.append('link in name')
-    if untrusted_link_count(message) >= 2:
-        signals.append('links in message')
     if FOREIGN_SCRIPT_RE.search(name + message):
         signals.append('foreign script')
     if SPAM_WORDS.search(message):
