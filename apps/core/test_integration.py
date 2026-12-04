@@ -50,3 +50,22 @@ class ContactPagePlotTests(MediaTestCase):
         inquiry = Inquiry.objects.get()
         self.assertEqual(inquiry.plot, plot)
         self.assertFalse(inquiry.is_spam)
+
+
+class RateLimitFolderTests(MediaTestCase):
+    def test_unwritable_rate_limit_folder_still_saves_the_inquiry(self):
+        # A server where RATE_LIMIT_CACHE_DIR is missing or owned by root used to give a 500,
+        # so the plot picker said «Noe gikk galt» and the customer's request was lost.
+        from unittest import mock
+        plot = make_plot(number='52')
+        with mock.patch.object(caches['ratelimit'], 'add', side_effect=PermissionError('read-only')), \
+                self.assertLogs('apps.core.views', level='ERROR'):
+            response = self.client.post(reverse('kontakt'), {
+                'name': 'Kari Nordmann', 'email': 'kari@example.no', 'phone': '482 58 000',
+                'interest': 'viewing', 'message': 'Vil se tomta.', 'consent': 'on',
+                'plot': plot.pk, 'form_ts': make_form_token_in_past(), 'hp_check': '',
+            }, HTTP_ACCEPT='application/json')
+        self.assertEqual(response.status_code, 200)
+        inquiry = Inquiry.objects.get()
+        self.assertEqual(inquiry.plot, plot)
+        self.assertFalse(inquiry.is_spam)

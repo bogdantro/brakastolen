@@ -265,11 +265,16 @@ def over_rate_limit(request):
     # in-memory cache each worker would count on its own, so a bot got three times the limit.
     counter = caches['ratelimit']
     key = f'inquiry-rate:{client_ip(request)}'
-    counter.add(key, 0, INQUIRY_RATE_WINDOW)
     try:
+        counter.add(key, 0, INQUIRY_RATE_WINDOW)
         count = counter.incr(key)
     except ValueError:  # the key expired between add() and incr()
         count = 1
+    except OSError:
+        # The folder isn't writable (wrong owner, RATE_LIMIT_CACHE_DIR missing). The limit is
+        # only one soft spam signal – never let it crash the request and lose a real customer.
+        log.exception('Inquiry rate limit could not be counted – check RATE_LIMIT_CACHE_DIR')
+        return False
     return count > INQUIRY_RATE_LIMIT
 
 
