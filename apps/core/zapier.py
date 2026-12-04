@@ -121,15 +121,22 @@ def payload(inquiry):
         # One tap to call, text or answer
         'tel_link': f'tel:{phone_link}' if phone_link else '',
         'sms_link': f'sms:{phone_link}' if phone_link else '',
-        'mailto_link': 'mailto:{}?{}'.format(inquiry.email, urllib.parse.urlencode(
+        # The address is quoted: "kari?cc=x@y.no" must not sneak extra fields into the reply
+        'mailto_link': 'mailto:{}?{}'.format(urllib.parse.quote(inquiry.email, safe='@'), urllib.parse.urlencode(
             {'subject': 'Din henvendelse til Brakastølen', 'body': reply_body}, quote_via=urllib.parse.quote)),
         'dashboard_url': site_url() + reverse('dashboard_inquiry_detail', args=[inquiry.pk]),
-        'email_subject': f'Ny henvendelse: {inquiry.name} – {subject_topic}',
+        'email_subject': one_line(f'Ny henvendelse: {inquiry.name} – {subject_topic}'),
         'reply_to': inquiry.email,
     }
     data['summary_text'] = summary_text(data)
     data['email_html'] = email_html(data)
     return data
+
+
+def one_line(text):
+    """'Kari\\r\\nBcc: x' -> 'Kari Bcc: x'. A line break in a mail header could add headers of its own;
+    the form already cleans names, this also covers inquiries saved before that."""
+    return ' '.join(text.split())
 
 
 def summary_text(data):
@@ -148,7 +155,7 @@ def email_html(data):
     logo = EMAIL_LOGO_URL
     rows = [
         ('Navn', escape(data['name'])),
-        ('E-post', f'<a href="mailto:{escape(data["email"])}" style="color:{GREEN};">{escape(data["email"])}</a>'),
+        ('E-post', f'<a href="mailto:{escape(urllib.parse.quote(data["email"], safe="@"))}" style="color:{GREEN};">{escape(data["email"])}</a>'),
         ('Telefon', f'<a href="{escape(data["tel_link"])}" style="color:{GREEN};">{escape(data["phone_display"])}</a>'
          if data['tel_link'] else '<span style="color:#7A868C;">Ikke oppgitt</span>'),
         ('Gjelder', escape(data['interest'])),

@@ -6,9 +6,17 @@
   --u: calc(min(100vw, 2200px) / #{$designWidth});
   // Where sticky columns stop. Moves down while the sticky nav is showing, so it never covers them.
   --sticky-top: 40px;
+  // The page title (h1 in the page header). Section titles are always 15% smaller, so the
+  // two stay in step: change --page-title and every h2 on the site follows.
+  --page-title: clamp(28px, 7.38vw, 46px);
+  --section-title: calc(var(--page-title) * 0.85);
 }
 
 @media only screen and (min-width: #{$desktopMin}) {
+  :root {
+    --page-title: clamp(39px, #{u(72)}, 79px);
+  }
+
   :root:has(.site-header.is-sticky.is-shown) {
     --sticky-top: calc(max(64px, var(--u) * 78) + 32px);
   }
@@ -79,6 +87,12 @@ a {
   outline-offset: 3px;
 }
 
+// On the dark green and on dark photos the green ring can't be seen – frost blue there
+// (the nav and its phone menu, the footer, the photo/green page headers, the home hero)
+:where(.site-header, .site-footer, .hero, .page-header, .article-header) :focus-visible {
+  outline-color: $accent;
+}
+
 // Accessibility helpers
 .skip-link {
   position: absolute;
@@ -119,5 +133,17 @@ a {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+// Photos come as <picture> (a WebP in the right size, the JPEG as fallback – the
+// {% responsive_img %} tag). The wrapper adds no box of its own, so every rule written
+// for the <img> (object-fit, grid placement, absolute slides) works as before.
+picture {
+  display: contents;
+
+  // Browsers don't hide <source> by themselves – it would take a cell in a grid (.mosaic)
+  source {
+    display: none;
   }
 }

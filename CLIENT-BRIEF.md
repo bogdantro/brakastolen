@@ -141,9 +141,9 @@ permanent (301) in `config/urls.py` and tested in `RedirectTests`.
 | `/#nyheter` | `/nyheter/` | anchor |
 | `/#kontakt` | `/kontakt/` | anchor |
 | `/oversiktskart/` | `/tomter/` (map at `#tomtekart`) | 301 |
-| `/vare-finn-annonser/` | `/hytter/` | 301 |
+| `/vare-finn-annonser/` | `/tomter/` | 301 – the FINN ads are listed under the plot map |
 | `/personvernerklaering/` | `/personvern/` | 301 |
-| `/reguleringsplan-vedtatt/` | `/nyheter/` | 301 – post is a draft until it gets real text |
+| `/reguleringsplan-vedtatt/` | `/tomter/` | 301 – the zoning plan documents are under the plot map; the post stays a draft |
 | `/skogsavvirkning-pabegynt/` | `/nyheter/` | 301 – same |
 | `/baerar-i-ar/` | `/nyheter/` | 301 – same |
 | `/category/ukategorisert/`, `/author/webmaster/`, `/feed/` | `/nyheter/` | 301 |

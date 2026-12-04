@@ -1,0 +1,134 @@
+{% extends 'core/base.html' %}
+{% load static seo %}
+{% comment %}
+    One plot's own page (/tomter/11/): its facts, price or status, the map with the plot marked,
+    the sun, the FINN ad, what comes on top of the price, the zoning documents, «Avtal visning»
+    and the neighbouring plots. View: core.views.tomt_detail.
+{% endcomment %}
+
+{% block head %}
+{% include 'core/seo.html' with title=page_title description=page_description image_alt="Kart over tomtene på Brakastølen, Vaset" %}
+{% endblock %}
+
+{% block schema %}{% schema_plot plot %}{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'scss/store/tomt.css' %}">
+
+{% url 'tomter' as tomter_url %}
+{% with crumb_name="Tomt "|add:plot.number %}
+{% include 'core/page-header.html' with title="Tomt "|add:plot.number|add:" – hyttetomt på Brakastølen, Vaset" crumb=crumb_name parent="Tomter" parent_url=tomter_url meta=plot.get_status_display|add:" · "|add:plot.card_meta %}
+{% endwith %}
+
+<section class="plot-page" aria-label="Om tomten">
+  <div class="content plot-grid">
+    <div class="plot-info">
+      <p class="plot-status status-{{ plot.status }}"><span class="dot" aria-hidden="true"></span>{{ plot.get_status_display }}</p>
+      <p class="plot-price">
+        {% if plot.status == 'sold' %}Solgt{% elif plot.price %}{{ plot.price_display }} <small>+ <a href="#omkostninger" aria-label="pluss omkostninger – se oversikten">omk.*</a></small>{% else %}Ta kontakt for pris{% endif %}
+      </p>
+
+      <dl class="plot-facts">
+        {% if plot.area_m2 %}<div><dt>Størrelse</dt><dd>{{ plot.area_display }}</dd></div>{% endif %}
+        {% if plot.altitude %}<div><dt>Høyde over havet</dt><dd>{{ plot.altitude_display }}</dd></div>{% endif %}
+        {% if plot.view_direction %}<div><dt>Utsikt</dt><dd>{{ plot.view_direction }}</dd></div>{% endif %}
+        {% if plot.street %}<div><dt>Adresse</dt><dd>{{ plot.street }}, {{ business.place_postal_code }} {{ business.place_city }}</dd></div>{% endif %}
+        {% if plot.group_name %}<div><dt>Område</dt><dd>{{ plot.group_name }}</dd></div>{% endif %}
+        <div><dt>Status</dt><dd>{{ plot.get_status_display }}</dd></div>
+      </dl>
+      {% if plot.note %}<p class="plot-note">{{ plot.note }}</p>{% endif %}
+
+      <div class="plot-actions">
+        {% if plot.status == 'available' %}
+        {% comment %} Opens the viewing dialog here (plot-inquiry.js); without JavaScript it goes to the contact page {% endcomment %}
+        <a class="button" href="{% url 'kontakt' %}?interesse=viewing&amp;tomt={{ plot.slug|urlencode }}" data-plot-inquiry>Avtal visning av tomt {{ plot.number }} {% include 'core/arrow.svg' %}</a>
+        {% else %}
+        <p class="plot-gone">Tomten er {{ plot.get_status_display|lower }}. <a href="{{ tomter_url }}">Se de ledige tomtene</a>, eller ta kontakt – vi har flere tomter med sol og utsikt.</p>
+        {% endif %}
+        <p class="plot-call">Spørsmål om tomten? Ring {{ business.contact_title|lower }} {{ business.contact_name }} på <a href="tel:{{ business.phone }}">{{ business.phone_display }}</a></p>
+      </div>
+
+      {% if plot.latlon %}
+      {% comment %} Shown by tomt.js, which draws the sun's path (sun.js) – without JavaScript, suncalc.org {% endcomment %}
+      <button type="button" class="card-sun" data-sun-toggle aria-expanded="false" aria-controls="sun-panel" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/><circle cx="12" cy="12" r="4.5"/></svg>
+        <span>Solforhold på tomten</span>
+      </button>
+      <div id="sun-panel" data-sun-panel data-lat="{{ plot_data.lat|stringformat:'s' }}" data-lon="{{ plot_data.lon|stringformat:'s' }}" hidden></div>
+      <a class="sun-more" href="{{ plot.sun_url }}" target="_blank" rel="noopener" data-sun-link>Se solforholdene på suncalc.org<span class="visually-hidden"> (åpnes i ny fane)</span></a>
+      {% endif %}
+
+      {% if plot.finn_url and plot.status != 'sold' %}
+      <a class="card-link" href="{{ plot.finn_url }}" target="_blank" rel="noopener">Se annonsen på FINN<span class="visually-hidden"> (åpnes i ny fane)</span></a>
+      {% endif %}
+    </div>
+
+    <figure class="plot-map">
+      {% if plot.is_on_map %}
+      <div class="plot-map-frame">
+        {% include 'core/plot-map-svg.html' with map_id='plot-map' plots=map_plots selected_plot=plot view_box=map_view_box %}
+      </div>
+      <figcaption>Tomt {{ plot.number }} er markert i kartet. <a href="{{ tomter_url }}#{{ plot.anchor }}">Se den blant alle tomtene</a></figcaption>
+      {% else %}
+      <figcaption>Tomten er ikke tegnet inn i kartet ennå. <a href="{{ tomter_url }}#tomtevelger">Se alle tomtene i kartet</a></figcaption>
+      {% endif %}
+    </figure>
+  </div>
+</section>
+
+<section class="plot-field" aria-label="Kostnader og dokumenter">
+  <div class="content field-grid">
+    <section class="info-block" id="omkostninger" aria-labelledby="costs-title">
+      <h2 id="costs-title">Omkostninger<span aria-hidden="true">*</span></h2>
+      <p class="info-lead">Kommer i tillegg til tomteprisen.</p>
+      {% if field.fixed_costs or field.percent_costs %}
+      <table class="cost-table">
+        {% if field.fixed_costs %}
+        <tr class="cost-total"><th scope="row">Anleggsbidrag, engangsavgift</th><td>{{ field.fixed_costs_total }}</td></tr>
+        {% for cost in field.fixed_costs %}
+        <tr><th scope="row">{{ cost.label }}</th><td>{{ cost.amount_display }}</td></tr>
+        {% endfor %}
+        {% endif %}
+        {% for cost in field.percent_costs %}
+        <tr class="cost-extra"><th scope="row">I tillegg: {{ cost.label|lower }}</th><td>{{ cost.amount_display }}</td></tr>
+        {% endfor %}
+      </table>
+      {% else %}
+      <p>Ta kontakt for en oversikt over omkostningene.</p>
+      {% endif %}
+    </section>
+
+    <section class="info-block" id="reguleringsplan" aria-labelledby="docs-title">
+      <h2 id="docs-title">Reguleringsplan</h2>
+      <p class="info-lead">Plankartet og reguleringsbestemmelsene for feltet.</p>
+      {% if field.documents %}
+      <ul class="doc-list">
+        {% for doc in field.documents %}
+        <li><a href="{{ doc.file.url }}" target="_blank" rel="noopener">{{ doc.title }} <span class="doc-kind">{{ doc.kind_display }}{% if doc.size_display %}, {{ doc.size_display }}{% endif %}</span><span class="visually-hidden"> (åpnes i ny fane)</span></a></li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p>Ta kontakt, så sender vi reguleringsplanen.</p>
+      {% endif %}
+    </section>
+  </div>
+</section>
+
+<nav class="plot-pager" aria-label="Andre tomter">
+  <div class="content">
+    {% if previous_plot %}<a class="pager-prev" href="{{ previous_plot.get_absolute_url }}" rel="prev"><span class="pager-label">Forrige tomt</span> Tomt {{ previous_plot.number }}</a>{% else %}<span></span>{% endif %}
+    <a class="pager-all" href="{{ tomter_url }}#{{ plot.anchor }}">Alle tomtene</a>
+    {% if next_plot %}<a class="pager-next" href="{{ next_plot.get_absolute_url }}" rel="next"><span class="pager-label">Neste tomt</span> Tomt {{ next_plot.number }}</a>{% else %}<span></span>{% endif %}
+  </div>
+</nav>
+
+{% if plot.status == 'available' %}
+{% include 'core/plot-inquiry-dialog.html' %}
+{{ plot_data|json_script:"plot-page-data" }}
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/sun.js' %}" defer></script>
+<script src="{% static 'js/tomt.js' %}" defer></script>
+{% endblock %}

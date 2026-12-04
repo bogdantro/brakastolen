@@ -1,3 +1,9 @@
+.contact-section .form-column h2,
+.contact-section .contact-info h2 {
+  font-size: clamp(24px, var(--section-title) * 0.75, 40px);
+  line-height: 1.1;
+  color: #0B1619;
+}
 .contact-section .form-column {
   background: #E6ECEF;
 }
@@ -16,13 +22,11 @@
   color: #4B5A61;
 }
 .contact-section .contact-info h2 {
-  color: #0B1619;
-  font-size: clamp(28px, 2.2vw, 38px);
   margin-bottom: 28px;
 }
 .contact-section .contact-info .big-link {
   font-family: "DM Serif Display", Georgia, "Times New Roman", serif;
-  font-size: clamp(26px, 2vw, 34px);
+  font-size: clamp(23px, 2vw, 34px);
   line-height: 1.4;
   color: #002223;
   text-decoration: none;
@@ -46,7 +50,7 @@
 .contact-section .contact-info .person-name {
   margin: 0;
   font-family: "DM Serif Display", Georgia, "Times New Roman", serif;
-  font-size: clamp(24px, 1.9vw, 30px);
+  font-size: clamp(20px, 1.6vw, 26px);
   color: #0B1619;
 }
 

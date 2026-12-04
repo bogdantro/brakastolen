@@ -846,7 +846,7 @@ input[type=file] {
   background: #003C2A;
 }
 .share-bar .share-reserved {
-  background: #D9771A;
+  background: #A85A10;
 }
 .share-bar .share-sold {
   background: #B3302C;
@@ -891,7 +891,7 @@ input[type=file] {
   fill: #fff;
 }
 .sales-map .parcel.status-reserved path {
-  fill: #D9771A;
+  fill: #A85A10;
 }
 .sales-map .parcel.status-reserved text {
   fill: #fff;
@@ -949,7 +949,7 @@ input[type=file] {
   background: #003C2A;
 }
 .map-key .swatch.status-reserved {
-  background: #D9771A;
+  background: #A85A10;
 }
 .map-key .swatch.status-sold {
   background: #B3302C;
@@ -1116,6 +1116,19 @@ input[type=file] {
   color: #4B5A61;
 }
 
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-top: 18px;
+  font-size: 15px;
+  color: #4B5A61;
+}
+.pager .is-disabled {
+  visibility: hidden;
+}
+
 .plots-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(320px, 380px);
@@ -1154,7 +1167,7 @@ input[type=file] {
   box-shadow: inset 3px 0 0 #9CC3D0;
 }
 .plot-table tbody tr.status-reserved {
-  box-shadow: inset 3px 0 0 #D9771A;
+  box-shadow: inset 3px 0 0 #A85A10;
 }
 .plot-table tbody tr.status-sold {
   box-shadow: inset 3px 0 0 #8A2421;
@@ -1304,7 +1317,7 @@ select.cell-input.input {
   color: #fff;
 }
 .status-switch input:checked + .opt-reserved {
-  background: #D9771A;
+  background: #A85A10;
   color: #fff;
 }
 .status-switch input:checked + .opt-sold {
@@ -1416,8 +1429,8 @@ select.cell-input.input {
 }
 
 .button.bulk-reserved {
-  background: #D9771A;
-  border-color: #D9771A;
+  background: #A85A10;
+  border-color: #A85A10;
   color: #fff;
 }
 
@@ -1724,7 +1737,7 @@ select.cell-input.input {
   background: #2C6278;
 }
 .status-bars .fill.status-new {
-  background: #D9771A;
+  background: #A85A10;
 }
 .status-bars .fill.status-won {
   background: #0E4F52;

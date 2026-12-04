@@ -27,6 +27,7 @@
         <h2>Publisering</h2>
         <label class="checkbox">{{ form.is_published }} {{ form.is_published.label }}</label>
         {% include 'dashboard/_field.html' with field=form.author %}
+        {% include 'dashboard/_field.html' with field=form.published_at %}
         <button type="submit" class="button wide">Lagre</button>
       </section>
       <section class="panel">

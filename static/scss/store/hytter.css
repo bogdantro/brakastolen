@@ -21,9 +21,6 @@
   font-size: 15px;
   margin-bottom: 8px;
 }
-.supplier h2 {
-  font-size: clamp(40px, 4vw, 68px);
-}
 .supplier .tagline {
   margin-top: 10px;
   font-family: "DM Serif Display", Georgia, "Times New Roman", serif;

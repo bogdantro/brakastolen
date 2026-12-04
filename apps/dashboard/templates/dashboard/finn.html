@@ -5,7 +5,7 @@
 <header class="page-head">
   <div>
     <h1>FINN-annonser</h1>
-    <p class="page-lead">Alle Finn-lenkene under tomtekartet på forsiden: annonsene dine, og lenkene på tomtene som er til salgs. Tomter og hytter vises hver for seg på nettsiden.</p>
+    <p class="page-lead">Alle FINN-lenkene under tomtekartet på forsiden: annonsene dine, og lenkene på tomtene som er til salgs. Tomter og hytter vises hver for seg på nettsiden.</p>
   </div>
   <div class="page-actions">
     <a href="/#finn-annonser" class="button secondary" target="_blank" rel="noopener">Se på nettsiden</a>
@@ -63,8 +63,8 @@
 {% comment %} ---------------------------------------------------------------- Links on the plots for sale {% endcomment %}
 <section class="panel" id="tomtelenker">
   <div class="panel-head">
-    <h2>Finn-lenker på tomtene</h2>
-    <p class="panel-note">En ledig tomt med Finn-lenke vises som «Hyttetomt …» under «Tomter» på forsiden. Når tomten blir reservert eller solgt, forsvinner lenken av seg selv.</p>
+    <h2>FINN-lenker på tomtene</h2>
+    <p class="panel-note">En ledig tomt med FINN-lenke vises som «Hyttetomt …» under «Tomter» på forsiden. Når tomten blir reservert eller solgt, forsvinner lenken av seg selv.</p>
   </div>
 
   <div class="edit-rows">
@@ -73,7 +73,7 @@
       {% csrf_token %}
       <input type="hidden" name="pk" value="{{ plot.pk }}">
       <div class="row-field narrow"><span>Tomt</span><a href="{% url 'dashboard_plot_edit' plot.pk %}" class="row-plot">{{ plot.number }}</a></div>
-      <label class="row-field grow"><span>Finn-lenke for tomt {{ plot.number }}{% if plot.street %}, {{ plot.street }}{% endif %}</span>{{ form.finn_url }}</label>
+      <label class="row-field grow"><span>FINN-lenke for tomt {{ plot.number }}{% if plot.street %}, {{ plot.street }}{% endif %}</span>{{ form.finn_url }}</label>
       <div class="row-actions">
         {% if plot.finn_url %}<a href="{{ plot.finn_url }}" target="_blank" rel="noopener" class="text-link">Åpne</a>{% endif %}
         <button type="submit" name="action" value="plotlink_save" class="button small secondary">Lagre</button>

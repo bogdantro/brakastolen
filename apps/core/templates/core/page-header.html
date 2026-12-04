@@ -1,4 +1,4 @@
-{% load static %}{% comment %}
+{% load static images %}{% comment %}
     Page header in the homepage hero's look: the photo across the full width and the text
     straight on it, in one colour, with no box behind it (client, 26.10.2026).
     Parameters:
@@ -7,15 +7,22 @@
     - image: a path in static/ (e.g. 'images/misc/langrenn-vaset.jpg') – or image_url for an uploaded photo
     - image_alt: description of the photo
     - meta: optional small line above the lead (dates, categories)
+    - crumb: the page's name in the breadcrumbs above the title, e.g. "Om Vaset" – the same name as in
+      the page's BreadcrumbList structured data (parent / parent_url for a page in between)
 {% endcomment %}
 <header class="page-header{% if not image and not image_url %} is-plain{% endif %}">
   {% if image or image_url %}
   <div class="page-header-photo">
-    <img src="{% if image %}{% static image %}{% else %}{{ image_url }}{% endif %}" alt="{{ image_alt }}" fetchpriority="high">
+    {% if image %}
+    {% responsive_img image alt=image_alt sizes='100vw' fetchpriority='high' %}
+    {% else %}
+    <img src="{{ image_url }}" alt="{{ image_alt }}" fetchpriority="high">
+    {% endif %}
   </div>
   {% endif %}
 
   <div class="page-header-text">
+    {% if crumb %}{% include 'core/breadcrumbs.html' %}{% endif %}
     <h1>{{ title }}</h1>
     <div class="page-header-sub">
       {% if meta %}<p class="meta">{{ meta }}</p>{% endif %}

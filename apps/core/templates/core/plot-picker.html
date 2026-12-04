@@ -1,9 +1,10 @@
 {% load static %}{% comment %}
     Interactive plot picker (tomtevelger) – after the Webiser design prototype, in the site's design.
-    Plots come from the database (Dashboard → Tomter); plot-picker.js builds the list and the map
-    from the JSON at the bottom. The viewing form posts to the normal contact form, so it gets the
-    same spam protection and lands in the dashboard inbox linked to the plot.
-    Parameters: picker_plots and picker_form – from core.views.plot_picker_context().
+    Plots come from the database (Dashboard → Tomter). The list and the map are rendered here, each
+    plot a link to its own page, so both work without JavaScript and search engines see every plot;
+    plot-picker.js then filters, sorts and selects them, using the JSON at the bottom.
+    The viewing request is core/plot-inquiry-dialog.html.
+    Parameters: picker_plots, picker_plot_list and picker_form – from core.views.plot_picker_context().
     Brings its own stylesheet and script, so a page only needs to include it.
 {% endcomment %}
 <link rel="stylesheet" href="{% static 'scss/store/plot-picker.css' %}">
@@ -63,15 +64,38 @@
       <aside class="picker-list" aria-labelledby="picker-list-title">
         <div class="list-head">
           <h3 id="picker-list-title">Velg din tomt</h3>
-          <span class="count" data-count></span>
+          {% comment %} The only live part of the list: one short count per filter change, never all the cards {% endcomment %}
+          <span class="count" role="status" data-count>{{ picker_plot_list|length }} {{ picker_plot_list|length|pluralize:"tomt,tomter" }}</span>
         </div>
         <div class="list-sub">
           <span data-list-hint>Velg en tomt for å se detaljer</span>
         </div>
-        <div class="cards" data-cards aria-live="polite"></div>
+        <div class="cards" data-cards>
+          {% for plot in picker_plot_list %}
+          <div class="lot-card status-{{ plot.status }}" id="{{ plot.anchor }}" data-id="{{ plot.pk }}">
+            <a class="lot-pick" href="{{ plot.get_absolute_url }}">
+              <span class="lot-top"><span class="lot-title">Tomt {{ plot.number }}</span><span class="status status-{{ plot.status }}">{{ plot.get_status_display }}</span></span>
+              <span class="lot-meta">{{ plot.card_meta }}</span>
+              <span class="lot-price">{{ plot.price_text }}</span>
+            </a>
+          </div>
+          {% empty %}
+          <div class="empty">
+            <strong>Tomtene legges inn snart</strong>
+            <p>Ta kontakt for prospekt og pris på de ledige tomtene.</p>
+          </div>
+          {% endfor %}
+          {% if picker_plot_list %}
+          <div class="empty" data-empty hidden>
+            <strong>Ingen tomter funnet</strong>
+            <p>Prøv en annen prisklasse, eller fjern noen av filtrene.</p>
+            <button type="button" class="text-reset" data-empty-reset>Nullstill filtrene</button>
+          </div>
+          {% endif %}
+        </div>
       </aside>
 
-      <div class="picker-map" aria-label="Kart over tomtene">
+      <div class="picker-map" role="region" aria-label="Kart over tomtene">
         <div class="map-toolbar">
           <div class="map-tools">
             <button type="button" class="icon-btn" data-zoom="in" aria-label="Zoom inn"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12h14M12 5v14" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></button>
@@ -80,7 +104,7 @@
           </div>
         </div>
         <div class="map-viewport" data-map-viewport>
-          {% include 'core/plot-map-svg.html' with map_id='picker-map' %}
+          {% include 'core/plot-map-svg.html' with map_id='picker-map' plots=picker_plot_list %}
         </div>
         <ul class="map-legend" aria-label="Tegnforklaring">
           <li><i class="dot available"></i>Ledig</li>
@@ -164,89 +188,7 @@
     </div>
   </div>
 
-  <dialog class="picker-dialog" data-picker-dialog aria-labelledby="picker-dialog-title">
-    <div class="dialog-shell">
-      <aside class="dialog-plot" aria-label="Tomten du spør om">
-        <div class="dialog-map" data-dialog-map aria-hidden="true"></div>
-        <p class="dialog-plot-name" data-dialog-plot-name>Tomt</p>
-        <dl class="dialog-facts" data-dialog-facts></dl>
-        <ol class="dialog-steps">
-          <li>Du sender forespørselen</li>
-          <li>Vi tar kontakt og avtaler et tidspunkt</li>
-          <li>Vi viser deg tomten på Vaset</li>
-        </ol>
-        <p class="dialog-call">Heller ringe {{ business.contact_title|lower }} {{ business.contact_name }}? <a href="tel:{{ business.phone }}">{{ business.phone_display }}</a></p>
-      </aside>
-
-      <div class="dialog-main">
-        <button type="button" class="dialog-close" data-dialog-close aria-label="Lukk">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-        </button>
-
-        <form method="post" action="{% url 'kontakt' %}" class="form" data-picker-form novalidate>
-          <div class="dialog-head">
-            <h3 id="picker-dialog-title">Avtal visning</h3>
-            <p class="dialog-intro" data-dialog-intro>Uforpliktende – vi tar kontakt for å finne et tidspunkt som passer.</p>
-          </div>
-
-          {% csrf_token %}
-          {{ picker_form.form_ts }}
-          {{ picker_form.plot }}
-          <input type="hidden" name="interest" value="viewing">
-          <div class="hp-field" aria-hidden="true">
-            <label for="{{ picker_form.hp_check.id_for_label }}">Ikke fyll ut dette feltet</label>
-            {{ picker_form.hp_check }}
-          </div>
-
-          <div class="field-pair">
-            <div class="field">
-              <label for="{{ picker_form.name.id_for_label }}">Navn <span class="required" aria-hidden="true">*</span></label>
-              {{ picker_form.name }}
-            </div>
-            <div class="field">
-              <label for="{{ picker_form.phone.id_for_label }}">Telefon <span class="optional">(valgfritt)</span></label>
-              {{ picker_form.phone }}
-            </div>
-          </div>
-          <div class="field">
-            <label for="{{ picker_form.email.id_for_label }}">E-post <span class="required" aria-hidden="true">*</span></label>
-            {{ picker_form.email }}
-          </div>
-          <fieldset class="field when-field">
-            <legend>Når passer det best? <span class="optional">(valgfritt)</span></legend>
-            <div class="chips">
-              <input type="radio" name="when" value="Hverdager" id="picker-when-weekday"><label for="picker-when-weekday">Hverdager</label>
-              <input type="radio" name="when" value="Helg" id="picker-when-weekend"><label for="picker-when-weekend">Helg</label>
-              <input type="radio" name="when" value="Når som helst" id="picker-when-any"><label for="picker-when-any">Når som helst</label>
-            </div>
-          </fieldset>
-          <div class="field">
-            <label for="{{ picker_form.message.id_for_label }}">Beskjed <span class="optional">(valgfritt)</span></label>
-            {{ picker_form.message }}
-          </div>
-          <div class="field checkbox">
-            {{ picker_form.consent }}
-            <label for="{{ picker_form.consent.id_for_label }}">Jeg godtar <a href="{% url 'personvern' %}" target="_blank">personvernerklæringen</a> <span class="required" aria-hidden="true">*</span></label>
-          </div>
-
-          <p class="form-status" role="status" data-form-status hidden></p>
-          <button type="submit" class="button">Send forespørsel {% include 'core/arrow.svg' %}</button>
-        </form>
-
-        <div class="dialog-done" data-dialog-done hidden tabindex="-1">
-          <span class="done-mark" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
-          </span>
-          <h3 data-done-title>Takk!</h3>
-          <p data-done-text></p>
-          <div class="done-actions">
-            <button type="button" class="button" data-dialog-close>Se flere tomter</button>
-            <a href="tel:{{ business.phone }}" class="text-link">Ring {{ business.phone_display }}</a>
-          </div>
-        </div>
-      </div>
-    </div>
-  </dialog>
+  {% include 'core/plot-inquiry-dialog.html' %}
 
   {{ picker_plots|json_script:"plot-picker-data" }}
 </section>

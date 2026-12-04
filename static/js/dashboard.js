@@ -180,6 +180,20 @@ document.addEventListener('DOMContentLoaded', function(){
         return value === null || value === '' ? '' : numberFormat.format(value).replace(/\s/g, ' ');
     }
 
+    const LOGGED_OUT_MESSAGE = 'Du er logget ut. Logg inn på nytt i en ny fane, så går ingenting tapt – trykk deretter Enter i feltet for å lagre.';
+
+    // The same rules as NokField on the server: '1 500 000', '1.500.000 kr' -> 1500000,
+    // '' -> '' (no price). Decimals ('1500,50') and minus give null: stripping them would
+    // turn 1 500,50 into 150 050 and -500 000 into 500 000.
+    function parseKroner(text){
+        const cleaned = text.replace(/kr\.?|,-/gi, '').replace(/\s/g, '');
+        if (cleaned === '') return '';
+        if (/^\d+$/.test(cleaned) || /^\d{1,3}(\.\d{3})+$/.test(cleaned)){
+            return Number(cleaned.replace(/\./g, ''));
+        }
+        return null;
+    }
+
     document.querySelectorAll('[data-row-form]').forEach(function(form){
         const id = Number(form.dataset.rowForm);
         const row = document.getElementById('tomt-' + id);
@@ -189,6 +203,7 @@ document.addEventListener('DOMContentLoaded', function(){
 
         function remember(field){
             field.dataset.saved = field.type === 'radio' ? String(field.checked) : field.value;
+            delete field.dataset.unsaved;
         }
         function restore(name){
             fields.forEach(function(field){
@@ -215,8 +230,23 @@ document.addEventListener('DOMContentLoaded', function(){
                 headers: {'Accept': 'application/json'},
                 body: body,
             }).then(function(response){
+                const isJson = (response.headers.get('Content-Type') || '').indexOf('application/json') !== -1;
+                // An expired login answers with the login page (or 401), not with JSON
+                if (response.redirected || response.status === 401){
+                    return {loggedOut: true};
+                }
+                if (!isJson){
+                    return {ok: false, data: {error: 'Noe gikk galt på serveren (feil ' + response.status + '). Last inn siden på nytt og prøv igjen.'}};
+                }
                 return response.json().then(function(data){ return {ok: response.ok, data: data}; });
             }).then(function(result){
+                if (result.loggedOut){
+                    // Keep what was typed, so it can be saved again after logging in
+                    field.dataset.unsaved = 'true';
+                    setState('Ikke lagret', 'error');
+                    showToast(LOGGED_OUT_MESSAGE, true);
+                    return;
+                }
                 const data = result.data;
                 if (!result.ok || !data.ok){
                     restore(field.name);
@@ -255,16 +285,16 @@ document.addEventListener('DOMContentLoaded', function(){
             field.addEventListener('change', function(){
                 if (field.type === 'radio' && !field.checked) return;
                 if (field.dataset.price !== undefined){
-                    // Allow «1 500 000», «1.500.000», «1500000 kr»; anything else is a typo,
-                    // never a reason to wipe the price
-                    if (/[^\d\s.,\-]/.test(field.value.replace(/kr/gi, ''))){
+                    // Allow «1 500 000», «1.500.000», «1500000 kr»; decimals, minus and other
+                    // typos are refused – never stripped into another price, never a reason to wipe it
+                    const kroner = parseKroner(field.value);
+                    if (kroner === null){
                         restore(field.name);
                         setState('Ikke lagret', 'error');
-                        showToast('Skriv prisen med tall, for eksempel 1 500 000. La feltet stå tomt for «Ta kontakt for pris».', true);
+                        showToast('Skriv prisen i hele kroner, f.eks. 1 250 000. La feltet stå tomt for «Ta kontakt for pris».', true);
                         return;
                     }
-                    const digits = field.value.replace(/[^\d]/g, '');
-                    field.value = digits ? groupThousands(Number(digits)) : '';
+                    field.value = groupThousands(kroner);
                 }
                 if (field.type !== 'radio' && field.value === field.dataset.saved) return;
                 save(field);
@@ -272,6 +302,12 @@ document.addEventListener('DOMContentLoaded', function(){
             // Enter in a text field saves it without submitting anything else
             if (field.tagName === 'INPUT' && field.type !== 'radio'){
                 field.addEventListener('keydown', function(e){
+                    if (e.key === 'Enter' && field.dataset.unsaved === 'true'){
+                        // Not saved because the login had run out: Enter tries again
+                        e.preventDefault();
+                        save(field);
+                        return;
+                    }
                     if (e.key === 'Enter'){
                         e.preventDefault();
                         field.blur();
@@ -305,8 +341,15 @@ document.addEventListener('DOMContentLoaded', function(){
     }
 
     // If the page was opened at a plot (…#tomt-12), point it out
+    // (getElementById, not querySelector: an odd hash like #tomt-1.5 or #tomt-%ZZ would throw
+    // and stop everything below from starting)
     if (window.location.hash.indexOf('#tomt-') === 0){
-        const row = document.querySelector(window.location.hash);
+        let row = null;
+        try {
+            row = document.getElementById(decodeURIComponent(window.location.hash.slice(1)));
+        } catch (e) {
+            row = null;
+        }
         if (row) flashRow(row);
     }
 
@@ -403,6 +446,46 @@ document.addEventListener('DOMContentLoaded', function(){
     ];
     const HEADING_TOOLS = [['h2', 'Overskrift', 'H2'], ['h3', 'Underoverskrift', 'H3'], ['p', 'Vanlig tekst', '¶']];
 
+    // The same allowlist as apps/core/richtext.py. The textarea's HTML is parsed in a
+    // separate, inert document (nothing in it loads or runs) and only allowed tags, and
+    // only safe link addresses, are copied into the editor – never assigned as innerHTML.
+    const RICH_TAGS = ['P', 'BR', 'STRONG', 'EM', 'U', 'UL', 'OL', 'LI', 'A', 'H2', 'H3', 'BLOCKQUOTE'];
+    const RICH_RENAMED = {B: 'STRONG', I: 'EM', H1: 'H2', H4: 'H3', H5: 'H3', H6: 'H3', DIV: 'P'};
+    const RICH_DROPPED = ['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED', 'TEMPLATE', 'NOSCRIPT'];
+    const RICH_SAFE_URL = /^(https?:\/\/|mailto:|tel:|\/(?![\/\\])|#)/i;
+
+    function copyAllowed(source, target){
+        source.childNodes.forEach(function(node){
+            if (node.nodeType === Node.TEXT_NODE){
+                target.appendChild(document.createTextNode(node.textContent));
+                return;
+            }
+            if (node.nodeType !== Node.ELEMENT_NODE || RICH_DROPPED.indexOf(node.tagName) !== -1) return;
+            const tag = RICH_RENAMED[node.tagName] || node.tagName;
+            if (RICH_TAGS.indexOf(tag) === -1){
+                copyAllowed(node, target);  // unknown tag: keep its text, drop the tag
+                return;
+            }
+            const element = document.createElement(tag);
+            if (tag === 'A'){
+                const href = (node.getAttribute('href') || '').replace(/[\t\n\r]/g, '').trim();
+                if (!RICH_SAFE_URL.test(href)){
+                    copyAllowed(node, target);
+                    return;
+                }
+                element.setAttribute('href', href);
+            }
+            copyAllowed(node, element);
+            target.appendChild(element);
+        });
+    }
+
+    function fillEditor(editor, html){
+        const parsed = new DOMParser().parseFromString(html, 'text/html');
+        editor.replaceChildren();
+        copyAllowed(parsed.body, editor);
+    }
+
     document.querySelectorAll('textarea[data-rich="true"]').forEach(function(textarea){
         const toolbar = document.createElement('div');
         toolbar.className = 'rich-toolbar';
@@ -412,8 +495,9 @@ document.addEventListener('DOMContentLoaded', function(){
         editor.setAttribute('role', 'textbox');
         editor.setAttribute('aria-multiline', 'true');
         editor.setAttribute('aria-label', textarea.getAttribute('placeholder') || 'Tekst');
-        // The textarea holds sanitised HTML from the server (or old plain text)
-        editor.innerHTML = textarea.value;
+        // The textarea holds sanitised HTML from the server (or old plain text);
+        // it is filtered once more here, in case it ever isn't
+        fillEditor(editor, textarea.value);
 
         function addButton(label, text, onClick){
             const button = document.createElement('button');

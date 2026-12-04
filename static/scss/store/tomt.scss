@@ -1,0 +1,399 @@
+// One plot's own page (/tomter/11/): price and facts beside the map with the plot marked, then the
+// costs and the zoning documents, and the neighbouring plots. Same look as the plot picker's card.
+@use '../global/variables' as *;
+@use 'plot-shapes' as *;
+@use 'sun-panel' as *;
+
+$panel: $surface;
+
+.plot-page {
+  background: $card;
+
+  .plot-grid {
+    display: grid;
+    gap: 24px;
+  }
+
+  .plot-info {
+    background: $panel;
+    border: 1px solid $border;
+    padding: 26px 24px 28px;
+    @include sun-panel;
+  }
+
+  // Status as a coloured dot and a word – never colour alone
+  .plot-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+
+    .dot {
+      width: 12px;
+      height: 12px;
+    }
+
+    &.status-available { color: $accentDeep; .dot { background: $availableFill; } }
+    &.status-reserved { color: $reservedText; .dot { background: $reserved; } }
+    &.status-sold { color: $soldText; .dot { background: $soldFill; } }
+  }
+
+  .plot-price {
+    margin: 14px 0 0;
+    font-family: $fontDisplay;
+    font-size: 38px;
+    line-height: 1.05;
+    color: $primaryColor;
+
+    small {
+      font-family: $fontBody;
+      font-size: 16px;
+      color: $mutedText;
+      white-space: nowrap;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: underline;
+      text-decoration-color: $accent;
+      text-underline-offset: 3px;
+    }
+  }
+
+  .plot-facts {
+    display: grid;
+    margin: 22px 0 0;
+    border-top: 1px solid $border;
+
+    div {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 16px;
+      padding: 11px 0;
+      border-bottom: 1px solid $border;
+    }
+
+    dt {
+      font-size: 15px;
+      color: $mutedText;
+    }
+
+    dd {
+      margin: 0;
+      text-align: right;
+      font-size: 17px;
+      color: $heroText;
+    }
+  }
+
+  .plot-note {
+    margin: 14px 0 0;
+    color: $accentDeep;
+  }
+
+  .plot-actions {
+    margin-top: 24px;
+
+    .button {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+
+  .plot-gone {
+    margin: 0;
+    color: $heroText;
+
+    a { color: $primaryColor; }
+  }
+
+  .plot-call {
+    margin: 14px 0 0;
+    font-size: 15px;
+    color: $mutedText;
+
+    a {
+      color: $primaryColor;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+  }
+
+  .card-sun {
+    margin-top: 22px;
+  }
+
+  .card-link {
+    display: inline-block;
+    margin-top: 18px;
+    font-size: 15px;
+    color: $primaryColor;
+    text-decoration: underline;
+    text-decoration-color: $accent;
+    text-underline-offset: 4px;
+
+    &::after {
+      @include arrow-icon;
+      margin-left: 0.3em;
+      color: $accentDeep;
+    }
+  }
+
+  // The map, zoomed in around the plot; every other plot is a link to its own page
+  .plot-map {
+    margin: 0;
+
+    figcaption {
+      margin-top: 10px;
+      font-size: 15px;
+      color: $mutedText;
+
+      a { color: $primaryColor; }
+    }
+  }
+
+  .plot-map-frame {
+    border: 1px solid $border;
+    background: $mapGround;
+    line-height: 0;
+
+    svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+  }
+
+  @include plot-shapes;
+}
+
+// ------------------------------------------------------------
+// Costs and documents – as under the plot map
+// ------------------------------------------------------------
+.plot-field {
+  background: $card;
+
+  .field-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .info-block {
+    padding: 26px 24px 28px;
+    background: $panel;
+    border: 1px solid $border;
+    scroll-margin-top: 90px;
+
+    h2 {
+      margin: 0;
+      font-family: $fontDisplay;
+      font-weight: 400;
+      font-size: 28px;
+      color: $heroText;
+
+      span { color: $accentDeep; }
+    }
+
+    a { color: $primaryColor; }
+  }
+
+  .info-lead {
+    margin: 6px 0 18px;
+    color: $mutedText;
+  }
+
+  .cost-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+
+    th, td {
+      padding: 9px 0;
+      border-bottom: 1px solid $border;
+      font-weight: 400;
+      text-align: left;
+      vertical-align: baseline;
+    }
+
+    td {
+      text-align: right;
+      padding-left: 16px;
+    }
+
+    tr:not(.cost-total):not(.cost-extra) th {
+      padding-left: 16px;
+      color: $mutedText;
+    }
+
+    .cost-total th, .cost-total td {
+      font-weight: 600;
+      color: $heroText;
+      border-bottom-color: $heroText;
+    }
+
+    .cost-extra th, .cost-extra td {
+      padding-top: 14px;
+      border-bottom: 0;
+      color: $heroText;
+    }
+  }
+
+  .doc-list {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    a {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 4px 10px;
+      font-size: 17px;
+      text-decoration: underline;
+      text-decoration-color: $accent;
+      text-underline-offset: 4px;
+    }
+  }
+
+  .doc-kind {
+    padding: 1px 7px;
+    border: 1px solid $border;
+    font-size: 12px;
+    color: $mutedText;
+    text-decoration: none;
+  }
+}
+
+// ------------------------------------------------------------
+// Previous / all / next plot
+// ------------------------------------------------------------
+.plot-pager {
+  background: $card;
+
+  .content {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 16px;
+    border-top: 1px solid $border;
+  }
+
+  a {
+    color: $primaryColor;
+    text-decoration: none;
+    font-family: $fontDisplay;
+    font-size: 22px;
+
+    &:hover { text-decoration: underline; text-underline-offset: 4px; }
+  }
+
+  .pager-label {
+    display: block;
+    font-family: $fontBody;
+    font-size: 13px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: $mutedText;
+  }
+
+  .pager-next { text-align: right; }
+
+  .pager-all {
+    font-family: $fontBody;
+    font-size: 16px;
+    text-decoration: underline;
+    text-decoration-color: $accent;
+    text-underline-offset: 4px;
+  }
+}
+
+@media (max-width: 1139px) {
+  .plot-page {
+    padding: 40px 0 18px;
+
+    .plot-info {
+      padding: 22px 20px 24px;
+    }
+
+    .plot-price {
+      font-size: 32px;
+    }
+
+    // The map first on a phone: it shows where the plot is before the numbers
+    .plot-map {
+      order: -1;
+    }
+  }
+
+  .plot-field {
+    padding: 18px 0 48px;
+
+    .info-block {
+      padding: 22px 18px 24px;
+    }
+  }
+
+  .plot-pager .content {
+    padding-top: 28px;
+    padding-bottom: 56px;
+    gap: 10px;
+
+    a { font-size: 19px; }
+    .pager-all { font-size: 15px; }
+  }
+}
+
+@media (min-width: 700px) and (max-width: 1139px) {
+  .plot-page .plot-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .plot-page .plot-map {
+    order: 0;
+  }
+
+  .plot-field .field-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+@media only screen and (min-width: 1140px) {
+  .plot-page {
+    padding: u(90) 0 u(30);
+
+    .plot-grid {
+      grid-template-columns: minmax(340px, 5fr) minmax(0, 6fr);
+      align-items: start;
+      gap: u(48);
+    }
+
+    .plot-info {
+      padding: 32px 32px 34px;
+    }
+  }
+
+  .plot-field {
+    padding: u(30) 0 u(90);
+
+    .field-grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+  }
+
+  .plot-pager .content {
+    padding-top: 36px;
+    padding-bottom: u(110);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plot-page .plot .parcel {
+    transition: none;
+  }
+}

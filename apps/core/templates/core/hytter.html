@@ -1,8 +1,8 @@
 {% extends 'core/base.html' %}
-{% load static seo %}
+{% load static seo images %}
 
 {% block head %}
-{% include 'core/seo.html' with title="Nøkkelferdige hytter på Vaset – Tinde og Leve | Brakastølen" description="Prosjekterte hytter skreddersydd for din familie. Velg tomt og hyttemodell fra Tinde Hytter, Leve Hytter og flere – vi tar oss av hele byggeprosessen." %}
+{% include 'core/seo.html' with title="Nøkkelferdige hytter på Vaset – Tinde og Leve | Brakastølen" description="Prosjekterte hytter skreddersydd for din familie på Vaset i Valdres. Velg tomt og hyttemodell fra Tinde Hytter, Leve Hytter og flere leverandører." %}
 {% endblock %}
 
 {% block schema %}{% schema_service "Hytter" "Nøkkelferdige hytteprosjekter på Brakastølen, Vaset, sammen med utvalgte norske hytteleverandører." "Nøkkelferdige hytter" %}{% endblock %}
@@ -10,7 +10,7 @@
 {% block content %}
 <link rel="stylesheet" href="{% static 'scss/store/hytter.css' %}">
 
-{% include 'core/page-header.html' with title="Hytter skreddersydd for din familie" lead="Velg tomt og hyttemodell – vi tar oss av hele byggeprosessen frem til hytta står ferdig." image="images/projects/tinde-vaset-3992.jpg" image_alt="Spisestue og stue med fjellutsikt i Tinde-hytte på Vaset" %}
+{% include 'core/page-header.html' with title="Hytter skreddersydd for din familie" lead="Velg tomt og hyttemodell – vi tar oss av hele byggeprosessen frem til hytta står ferdig." image="images/projects/tinde-vaset-3992.jpg" image_alt="Spisestue og stue med fjellutsikt i Tinde-hytte på Vaset" crumb="Hytter" %}
 
 <section class="cabins-intro section" aria-labelledby="cabins-intro-title">
   <div class="content split">
@@ -19,8 +19,9 @@
       <span class="copper-rule" aria-hidden="true"></span>
     </div>
     <div class="prose large">
-      <p>På tomtene i Brakastølen kan man velge blant flere norske kvalitetsleverandører av hytter. Vi kan levere nøkkelferdige hytteprosjekter sammen med våre utvalgte samarbeidspartnere.</p>
+      <p>På tomtene i Brakastølen på Vaset i Valdres kan du velge blant flere norske kvalitetsleverandører av hytter. Vi kan levere nøkkelferdige hytteprosjekter sammen med våre utvalgte samarbeidspartnere.</p>
       <p>Har du egne tegninger, bruker vi et lokalt byggmesterfirma til gjennomføringen. Det er bare for deg å velge tomt og hyttemodell – vi tar oss av hele byggeprosessen frem til hytta står ferdig.</p>
+      <p>Hytta står på din egen tomt {{ business.altitude }} i {{ business.municipality }}, med utsikt mot Jotunheimen og sol fra morgen til kveld. <a href="{% url 'tomter' %}">Se ledige hyttetomter på Vaset</a>.</p>
     </div>
   </div>
 </section>
@@ -59,10 +60,10 @@
 <section class="supplier" id="tinde" aria-labelledby="tinde-title">
   <div class="content supplier-grid">
     <div class="supplier-photos" data-reveal>
-      <img class="supplier-main" src="{% static 'images/projects/tinde-vaset-3939.jpg' %}" alt="Stue med store vinduer og fjellutsikt i Tinde-hytte på Vaset" loading="lazy">
+      {% responsive_img 'images/projects/tinde-vaset-3939.jpg' alt='Stue med store vinduer og fjellutsikt i Tinde-hytte på Vaset' sizes='(min-width: 1140px) 48vw, 100vw' class='supplier-main' loading='lazy' %}
       <div class="mosaic">
-        <img src="{% static 'images/projects/tinde-hytte-04-12031241.jpg' %}" alt="Hytte med torvtak i sommerfjellet" loading="lazy">
-        <img src="{% static 'images/projects/tinde-vaset-4030.jpg' %}" alt="Soverom med utsikt i Tinde-hytte" loading="lazy">
+        {% responsive_img 'images/projects/tinde-hytte-04-12031241.jpg' alt='Hytte med torvtak i sommerfjellet' sizes='(min-width: 1140px) 24vw, 50vw' loading='lazy' %}
+        {% responsive_img 'images/projects/tinde-vaset-4030.jpg' alt='Soverom med utsikt i Tinde-hytte' sizes='(min-width: 1140px) 24vw, 50vw' loading='lazy' %}
       </div>
     </div>
     <div class="supplier-text">
@@ -81,10 +82,10 @@
 <section class="supplier is-flipped" id="leve" aria-labelledby="leve-title">
   <div class="content supplier-grid">
     <div class="supplier-photos" data-reveal>
-      <img class="supplier-main" src="{% static 'images/projects/leve-hytter-vy-overblikk.jpg' %}" alt="Leve Hytter Vy i vinterlandskap med skiløpere" loading="lazy">
+      {% responsive_img 'images/projects/leve-hytter-vy-overblikk.jpg' alt='Leve Hytter Vy i vinterlandskap med skiløpere' sizes='(min-width: 1140px) 48vw, 100vw' class='supplier-main' loading='lazy' %}
       <div class="mosaic">
-        <img src="{% static 'images/projects/leve-hytter-interior.jpg' %}" alt="Lyst interiør fra Leve Hytter" loading="lazy">
-        <img src="{% static 'images/projects/leve-hytter-ildsted-hellerud.jpg' %}" alt="Ildsted i Leve-hytte" loading="lazy">
+        {% responsive_img 'images/projects/leve-hytter-interior.jpg' alt='Lyst interiør fra Leve Hytter' sizes='(min-width: 1140px) 24vw, 50vw' loading='lazy' %}
+        {% responsive_img 'images/projects/leve-hytter-ildsted-hellerud.jpg' alt='Ildsted i Leve-hytte' sizes='(min-width: 1140px) 24vw, 50vw' loading='lazy' %}
       </div>
     </div>
     <div class="supplier-text">

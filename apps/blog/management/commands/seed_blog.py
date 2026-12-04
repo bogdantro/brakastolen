@@ -37,7 +37,13 @@ POSTS = [
         ),
         'image': 'misc/tomtekart-2022-02-01.png',
         'image_alt': 'Tomtekart over Brakastølen med hyttegrendene',
+        'meta_description': (
+            'Ulven hyttegrend ligger på oversiden av Brakastølen på Vaset: kun 10 tomter i enden av vegen, '
+            'og langrennssporet går rett forbi feltet.'
+        ),
         'is_published': True,
+        # The dates on the old site, as in the image file names
+        'date': datetime(2022, 2, 1, 12, 0),
     },
     {
         'title': 'Våre samarbeidspartnere på Brakastølen',
@@ -56,7 +62,12 @@ POSTS = [
         ),
         'image': 'misc/annonse-2023-07-samarbeidspartnere.png',
         'image_alt': 'Annonse for Brakastølen med bilder fra Vaset',
+        'meta_description': (
+            'Hytteleverandører, tomt og grunnmur, planlegging, finansiering og oppgjør – '
+            'samarbeidspartnerne som bygger hytter på Brakastølen, Vaset i Valdres.'
+        ),
         'is_published': True,
+        'date': datetime(2023, 7, 1, 12, 0),
     },
     {
         'title': 'Kampanje: to gratis el-sykler med hyttetomta',
@@ -72,6 +83,7 @@ POSTS = [
         'image_alt': 'Annonse for hyttetomter på Brakastølen',
         # Still on the old front page, but no end date is given – the client confirms before publishing
         'is_published': False,
+        'date': datetime(2024, 7, 5, 12, 0),
     },
     {
         'title': 'Reguleringsplan vedtatt',
@@ -121,6 +133,7 @@ class Command(BaseCommand):
                 excerpt=data.get('excerpt', ''),
                 text=data['text'],
                 image_alt=data.get('image_alt', ''),
+                meta_description=data.get('meta_description', ''),
                 is_published=data['is_published'],
             )
             if data.get('image'):
@@ -130,7 +143,8 @@ class Command(BaseCommand):
             post.save()
             if data.get('date'):
                 # Keep the original publishing date from the old site
-                Blog.objects.filter(pk=post.pk).update(created_at=timezone.make_aware(data['date']))
+                date = timezone.make_aware(data['date'])
+                Blog.objects.filter(pk=post.pk).update(created_at=date, published_at=date)
             created += 1
             self.stdout.write(f'Created ({state}): {post.title}')
 

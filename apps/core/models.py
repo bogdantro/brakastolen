@@ -2,9 +2,11 @@
 about the field shown under the plot map (costs, documents, FINN ads)."""
 from django.conf import settings
 from django.db import models
+from django.urls import reverse
+from django.utils import timezone
 
 from .geo import plan_to_latlon, sun_url
-from .text import format_nok, format_number
+from .text import format_nok, format_number, norwegian_slugify
 
 
 # ------------------------------------------------------------------
@@ -52,7 +54,8 @@ class Inquiry(models.Model):
         ordering = ['-created_at']
 
     def __str__(self):
-        return f'{self.name} ({self.created_at:%d.%m.%Y})'
+        # Local date: an inquiry sent at 00:30 Norwegian time is stored as the day before in UTC
+        return f'{self.name} ({timezone.localtime(self.created_at):%d.%m.%Y})'
 
 
 class InquiryNote(models.Model):
@@ -201,11 +204,62 @@ class Plot(models.Model):
         """suncalc.org at the plot, or '' for a plot not on the map."""
         return sun_url(*self.latlon) if self.is_on_map else ''
 
+    # ------------------------------------------------------------
+    # The plot's own page (/tomter/11/) and its card in the plot picker
+    # ------------------------------------------------------------
+    @property
+    def slug(self):
+        """'11' -> '11', 'T10' -> 't10' – the plot's part of its page address. A number with
+        nothing usable in it falls back to the database id, so every plot still gets a page."""
+        return norwegian_slugify(self.number) or str(self.pk)
+
+    def get_absolute_url(self):
+        return reverse('tomt_detail', args=[self.slug])
+
+    @property
+    def anchor(self):
+        """'tomt-11' – the plot's card in the plot picker, so /tomter/#tomt-11 opens it."""
+        return f'tomt-{self.slug}'
+
+    @property
+    def price_text(self):
+        """'1 500 000 kr', 'Solgt', or 'Ta kontakt for pris' – a sold plot's old price is never shown."""
+        if self.status == 'sold':
+            return 'Solgt'
+        return self.price_display or 'Ta kontakt for pris'
+
+    @property
+    def card_meta(self):
+        """'1 600 m² · Brakastølvegen' – the line under the plot's name in the picker's list."""
+        return ' · '.join(filter(None, [self.area_display, self.street or 'Brakastølen']))
+
+    @property
+    def altitude_display(self):
+        """985 -> 'ca. 985 moh.' – «ca.» because heights are read off the terrain model at the plot's middle."""
+        return f'ca. {format_number(self.altitude)} moh.' if self.altitude else ''
+
+    @property
+    def map_label_y(self):
+        """The number sits a hair below the plot's point, so it looks centred in the outline."""
+        return self.map_y + 1 if self.map_y is not None else None
+
+    @property
+    def map_parcel_path(self):
+        """A standard parcel for a plot without its real outline, drawn around (0, 0) – the map
+        moves and turns it into place. Sizes vary a little, so the plots don't look stamped out."""
+        width = 52 + (self.pk or 0) % 3 * 2
+        height = 38 + (self.pk or 0) % 2 * 2
+        return (f'M{-width / 2:g} {-height / 2:g} L{width / 2 - 7:g} {-height / 2:g} '
+                f'L{width / 2:g} {height / 2 - 5:g} L{-width / 2 + 5:g} {height / 2:g} Z')
+
     def as_picker_data(self):
         """What the plot picker on the homepage needs, as plain JSON-friendly values."""
         return {
             'id': self.pk,
             'number': self.number,
+            # For deep links (/tomter/#tomt-11) and the link to the plot's own page
+            'slug': self.slug,
+            'url': self.get_absolute_url(),
             'group': self.group_name,
             'street': self.street,
             'status': self.status,

@@ -3,12 +3,13 @@ import json
 import re
 import shutil
 import tempfile
+import time
 from pathlib import Path
 from unittest import mock
 
 from django.conf import settings
 from django.core import mail
-from django.core.cache import cache
+from django.core.cache import cache, caches
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
 from django.test import Client, TestCase, override_settings
@@ -37,8 +38,9 @@ def image_file(name='photo.jpg', size=(40, 30), fmt='JPEG', color=(120, 140, 90)
 
 
 def make_form_token_in_past():
-    """A signed 'form shown at' token from long ago – a person who took their time."""
-    with mock.patch('apps.core.spam.time.time', return_value=1):
+    """A signed 'form shown at' token from a minute ago – a person who took their time.
+    (Not older: a token over a week old counts as an 'old form' spam signal.)"""
+    with mock.patch('apps.core.spam.time.time', return_value=time.time() - 60):
         return make_form_token()
 
 
@@ -74,6 +76,7 @@ class MediaTestCase(TestCase):
 
     def setUp(self):
         cache.clear()
+        caches['ratelimit'].clear()  # every test posts from the same address
 
 
 # ------------------------------------------------------------------
@@ -105,7 +108,7 @@ class PageTests(MediaTestCase):
     def test_homepage_shows_hero_text_and_price(self):
         response = self.client.get('/')
         h1 = re.search(r'<h1>(.*?)</h1>', response.content.decode(), re.S).group(1)
-        self.assertEqual(' '.join(re.sub(r'<[^>]+>', '', h1).split()), 'Stort utvalg av fantastiske tomter.')
+        self.assertEqual(' '.join(re.sub(r'<[^>]+>', '', h1).split()), 'Stort utvalg av hyttetomter på Vaset i Valdres.')
         self.assertContains(response, '900 000 kr')
 
     def test_hero_images_are_read_from_the_folder_in_natural_order(self):
@@ -127,7 +130,8 @@ class PageTests(MediaTestCase):
 
     def test_favicon_ico_points_to_the_real_icon(self):
         response = self.client.get('/favicon.ico')
-        self.assertEqual(response.status_code, 301)
+        # Not 301: browsers would keep the hashed file name forever
+        self.assertEqual(response.status_code, 302)
         self.assertTrue(response['Location'].endswith('images/favicon/favicon.ico'))
 
     def test_tomter_has_the_plot_picker_with_the_plots(self):
@@ -158,9 +162,9 @@ class PageTests(MediaTestCase):
 class RedirectTests(TestCase):
     OLD_URLS = {
         '/oversiktskart/': '/tomter/',
-        '/vare-finn-annonser/': '/hytter/',
+        '/vare-finn-annonser/': '/tomter/',
         '/personvernerklaering/': '/personvern/',
-        '/reguleringsplan-vedtatt/': '/nyheter/',
+        '/reguleringsplan-vedtatt/': '/tomter/',
         '/skogsavvirkning-pabegynt/': '/nyheter/',
         '/baerar-i-ar/': '/nyheter/',
         '/category/ukategorisert/': '/nyheter/',
@@ -231,7 +235,7 @@ class SeoTests(MediaTestCase):
         html = self.client.get('/').content.decode()
         blocks = re.findall(r'<script type="application/ld\+json">(.*?)</script>', html, re.S)
         types = [node.get('@type') for block in blocks for node in json.loads(block)['@graph']]
-        self.assertIn('LocalBusiness', types)
+        self.assertIn('Organization', types)
         self.assertIn('FAQPage', types)
         self.assertIn('Place', types)
 
@@ -706,10 +710,11 @@ class PlotPickerTests(MediaTestCase):
         self.assertIn('email', response.json()['fields'])
         self.assertFalse(Inquiry.objects.exists())
 
-    def test_unknown_plot_cannot_be_attached(self):
+    def test_unknown_plot_is_not_attached_but_the_inquiry_is_saved(self):
+        # An error on the hidden plot field gave the visitor «Noe må rettes» with nothing to fix
         response = self.client.post(reverse('kontakt'), form_data(plot=9999), HTTP_ACCEPT='application/json')
-        self.assertEqual(response.status_code, 400)
-        self.assertIn('plot', response.json()['fields'])
+        self.assertTrue(response.json()['ok'])
+        self.assertIsNone(Inquiry.objects.get().plot)
 
     def test_contact_page_without_plot_still_works(self):
         self.client.post(reverse('kontakt'), form_data())

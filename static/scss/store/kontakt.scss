@@ -3,6 +3,17 @@
 @use '../global/variables' as *;
 
 .contact-section {
+  // The two columns' headings («Send oss en melding», «Eller ta kontakt direkte») share one
+  // size: a step below a section title, because they sit side by side in one section and the
+  // narrow right column would otherwise break into three lines – but clearly above the
+  // contact person's name and the phone number under them.
+  .form-column h2,
+  .contact-info h2 {
+    font-size: clamp(24px, calc(var(--section-title) * 0.75), 40px);
+    line-height: 1.1;
+    color: $heroText;
+  }
+
   .form-column {
     background: $card;
 
@@ -25,14 +36,12 @@
     color: $mutedText;
 
     h2 {
-      color: $heroText;
-      font-size: clamp(28px, 2.2vw, 38px);
       margin-bottom: 28px;
     }
 
     .big-link {
       font-family: $fontDisplay;
-      font-size: clamp(26px, 2vw, 34px);
+      font-size: clamp(23px, 2vw, 34px);
       line-height: 1.4;
       color: $primaryColor;
       text-decoration: none;
@@ -61,7 +70,7 @@
     .person-name {
       margin: 0;
       font-family: $fontDisplay;
-      font-size: clamp(24px, 1.9vw, 30px);
+      font-size: clamp(20px, 1.6vw, 26px);
       color: $heroText;
     }
   }

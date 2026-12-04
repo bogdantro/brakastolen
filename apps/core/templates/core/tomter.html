@@ -2,15 +2,15 @@
 {% load static seo %}
 
 {% block head %}
-{% include 'core/seo.html' with title="Hyttetomter på Vaset – fra 900 000 kr | Brakastølen" description="Hyttetomter på Brakastølen, Vaset: 900–1050 moh., 180 graders utsikt og sol fra morgen til kveld. Ingen byggeklausul. Finn ledig tomt i kartet." %}
+{% include 'core/seo.html' with title="Hyttetomter til salgs på Vaset i Valdres | Brakastølen" description="Hyttetomter til salgs på Brakastølen, Vaset: 900–1050 moh., 180 graders utsikt og sol fra morgen til kveld. Fra 900 000 kr, ingen byggeklausul." %}
 {% endblock %}
 
-{% block schema %}{% schema_plots plots %}{% endblock %}
+{% block schema %}{% schema_plots plots faq %}{% endblock %}
 
 {% block content %}
 <link rel="stylesheet" href="{% static 'scss/store/tomter.css' %}">
 
-{% include 'core/page-header.html' with title="Hyttetomter på Brakastølen" lead="Spektakulær utsikt i 180 grader og sol fra morgen til kveld – i mindre hyttegrender 900–1050 meter over havet. Det er ingen byggeklausul på tomtene." image="images/hero/hero-1-tranberg-utvikling-vaset.jpg" image_alt="Flyfoto over hyttegrendene på Brakastølen" %}
+{% include 'core/page-header.html' with title="Hyttetomter på Brakastølen" lead="Spektakulær utsikt i 180 grader og sol fra morgen til kveld – i mindre hyttegrender 900–1050 meter over havet. Det er ingen byggeklausul på tomtene." image="images/hero/hero-1-tranberg-utvikling-vaset.jpg" image_alt="Flyfoto over hyttegrendene på Brakastølen" crumb="Tomter" %}
 
 <section class="plots-intro section" aria-labelledby="plots-intro-title">
   <div class="content split">
@@ -21,6 +21,7 @@
     <div class="prose large">
       <p>Tomtene i Brakastølen fordeler seg på mindre hyttegrender. Alle tomtene ligger på 900–1050 m.o.h. med fantastisk utsikt og unike solforhold fra morgen til kveld.</p>
       <p>Det er ingen byggeklausul på tomtene, men vi bistår gjerne med et nøkkelferdig hytteprosjekt, hvis det er ønskelig. <a href="{% url 'hytter' %}">Les om hyttene</a>.</p>
+      <p>I tomtekartet under ser du alle tomtene – ledige, reserverte og solgte. Velg en tomt for å se størrelse, pris, høyde over havet og solforholdene, og avtal visning rett fra kartet.</p>
     </div>
   </div>
 
@@ -64,6 +65,22 @@
         <p>Ingen byggeklausul: bygg med egne tegninger, eller velg en nøkkelferdig hytte fra våre leverandører.</p>
       </li>
     </ol>
+  </div>
+</section>
+
+<section class="plots-area section" aria-labelledby="plots-area-title">
+  <div class="content split">
+    <div class="split-head">
+      <h2 id="plots-area-title">Hyttefelt på Vaset i Valdres</h2>
+      <span class="copper-rule" aria-hidden="true"></span>
+    </div>
+    <div class="prose large">
+      <p>Brakastølen ligger på Vaset i {{ business.municipality }} kommune, høyt og flott ved Panoramavegen mellom Valdres og Hemsedal – {{ business.distances.Fagernes }} nordvest for Fagernes og {{ business.distances.Oslo }} fra Oslo. Her er det åpent og vilt landskap med flott utsyn mot den ville Jotunheimen.</p>
+      <p>Hyttetomtene til salgs ligger langs Brakastølvegen, Brakastøllie, Nye Øyevegen og Øyebakkin. På oversiden av Brakastølen ligger også Ulven hyttegrend, der langrennssporet går rett forbi feltet.</p>
+      <p>Tomtene har pris fra {{ business.price_from_display }} pluss omkostninger. Hva som kommer i tillegg til tomteprisen, står under «Omkostninger» ved tomtekartet – sammen med reguleringsplanen og tomtene som ligger ute på FINN.</p>
+      <p>Om vinteren har Vaset ca. 120 km preparerte langrennsløyper og skiheiser med 9 nedfarter. Om sommeren er området et eldorado for sykling, med merkede sykkelløyper fra Gomobu. <a href="{% url 'om_vaset' %}">Les mer om Vaset</a> og <a href="{% url 'aktiviteter' %}">aktivitetene</a>.</p>
+      <p>Vil du se tomtene selv? <a href="{% url 'kontakt' %}">Ta kontakt</a> for prospekt og en personlig visning av Brakastølen.</p>
+    </div>
   </div>
 </section>
 

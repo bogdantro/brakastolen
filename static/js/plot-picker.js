@@ -1,6 +1,9 @@
-// Plot picker (tomtevelger) on the homepage: filter the plots, pick one in the list or on the
-// map, and send a viewing request. Plot data comes from the database as JSON in the page
-// (#plot-picker-data); the request posts to the normal contact form in the background.
+// Plot picker (tomtevelger) on the homepage, /tomter/ and /kontakt/: filter the plots, pick one
+// in the list or on the map, and ask for a viewing (plot-inquiry.js).
+// The list and the map come from the server (core/plot-picker.html), every plot a link to its own
+// page, so they work without JavaScript. This script only shows, hides, sorts and selects them –
+// it never rebuilds them, so keyboard focus stays where the visitor is. The plot data it filters
+// on comes from the database as JSON in the page (#plot-picker-data).
 
 document.addEventListener('DOMContentLoaded', function(){
     const root = document.querySelector('[data-plot-picker]');
@@ -13,27 +16,48 @@ document.addEventListener('DOMContentLoaded', function(){
     const ZOOM_MAX = 2.4;
     const ZOOM_STEP = 0.25;
     const SVG_NS = 'http://www.w3.org/2000/svg';
+    // A chosen plot is put in the address, so it can be shared: /tomter/#tomt-11
+    const HASH_PREFIX = '#tomt-';
+    // On a phone the chosen plot's card is under the map: after a tap on the map, this much of
+    // it (px) is brought into view – its name and price – while most of the map stays in sight
+    const DETAIL_PEEK = 160;
     const canHover = window.matchMedia('(hover: hover)').matches;
+    const scrollBehavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
 
     const plots = JSON.parse(dataScript.textContent);
     const byId = new Map(plots.map(function(plot){ return [plot.id, plot]; }));
+    const bySlug = new Map(plots.map(function(plot){ return [String(plot.slug), plot]; }));
     const numberFormat = new Intl.NumberFormat('nb-NO', {maximumFractionDigits: 0});
 
     const filters = root.querySelector('[data-picker-filters]');
     const priceMin = root.querySelector('[data-price-min]');
     const priceMax = root.querySelector('[data-price-max]');
     const cardsBox = root.querySelector('[data-cards]');
+    const emptyState = cardsBox.querySelector('[data-empty]');
     const countLabel = root.querySelector('[data-count]');
     const listHint = root.querySelector('[data-list-hint]');
+    const mapBox = root.querySelector('.picker-map');
     const viewport = root.querySelector('[data-map-viewport]');
     const svg = viewport.querySelector('svg');
     const plotLayer = svg.querySelector('[data-plot-layer]');
     const tooltip = root.querySelector('[data-tooltip]');
+    const detail = root.querySelector('.picker-detail');
     const selectedCard = root.querySelector('[data-selected-card]');
-    const dialog = root.querySelector('[data-picker-dialog]');
-    const form = root.querySelector('[data-picker-form]');
+
+    // The plots' cards in the list and shapes on the map, as the server rendered them
+    const cardsById = new Map();
+    cardsBox.querySelectorAll('.lot-card[data-id]').forEach(function(card){
+        cardsById.set(Number(card.dataset.id), card);
+    });
+    const shapesById = new Map();
+    plotLayer.querySelectorAll('.plot[data-id]').forEach(function(shape){
+        shapesById.set(Number(shape.dataset.id), shape);
+    });
 
     let selectedId = null;
+    // The plot whose details are in the card now: the card is rebuilt only when this changes,
+    // so a screen reader doesn't read it out again on every filter change
+    let shownId = null;
     let zoom = 1;
     let panX = 0;
     let panY = 0;
@@ -48,6 +72,13 @@ document.addEventListener('DOMContentLoaded', function(){
 
     function plotLabel(plot){
         return 'Tomt ' + plot.number;
+    }
+
+    function el(tag, className, text){
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined) node.textContent = text;
+        return node;
     }
 
     // ------------------------------------------------------------
@@ -119,123 +150,50 @@ document.addEventListener('DOMContentLoaded', function(){
     }
 
     // ------------------------------------------------------------
-    // The list
+    // The list: show the matching cards in the chosen order, hide the rest
     // ------------------------------------------------------------
-    function el(tag, className, text){
-        const node = document.createElement(tag);
-        if (className) node.className = className;
-        if (text !== undefined) node.textContent = text;
-        return node;
-    }
-
-    function renderCards(list){
-        cardsBox.replaceChildren();
+    function renderList(list){
         countLabel.textContent = list.length + (list.length === 1 ? ' tomt' : ' tomter');
         listHint.textContent = list.length ? 'Trykk på en tomt for detaljer' : 'Ingen treff med disse filtrene';
+        if (emptyState) emptyState.hidden = list.length > 0;
 
-        if (!list.length) {
-            const empty = el('div', 'empty');
-            empty.appendChild(el('strong', '', plots.length ? 'Ingen tomter funnet' : 'Tomtene legges inn snart'));
-            empty.appendChild(el('p', '', plots.length
-                ? 'Prøv en annen prisklasse, eller fjern noen av filtrene.'
-                : 'Ta kontakt for prospekt og pris på de ledige tomtene.'));
-            if (plots.length) {
-                const clear = el('button', 'text-reset', 'Nullstill filtrene');
-                clear.type = 'button';
-                clear.addEventListener('click', resetFilters);
-                empty.appendChild(clear);
-            }
-            cardsBox.appendChild(empty);
-            return;
+        const visible = new Set(list.map(function(plot){ return plot.id; }));
+        cardsById.forEach(function(card, id){
+            const selected = id === selectedId;
+            card.hidden = !visible.has(id);
+            card.classList.toggle('is-selected', selected);
+            card.querySelector('.lot-pick').setAttribute('aria-pressed', selected ? 'true' : 'false');
+        });
+
+        // Sorting moves the cards themselves. Only when the order really changed: moving an
+        // element drops keyboard focus from it, so focus is put back afterwards.
+        const wanted = list.map(function(plot){ return cardsById.get(plot.id); }).filter(Boolean);
+        const current = Array.prototype.filter.call(cardsBox.children, function(card){ return !card.hidden && card.dataset.id; });
+        const same = wanted.length === current.length && wanted.every(function(card, i){ return card === current[i]; });
+        if (same) return;
+        const focused = document.activeElement;
+        wanted.forEach(function(card){ cardsBox.appendChild(card); });
+        cardsById.forEach(function(card){ if (card.hidden) cardsBox.appendChild(card); });
+        if (emptyState) cardsBox.appendChild(emptyState);
+        if (focused && cardsBox.contains(focused) && document.activeElement !== focused) {
+            focused.focus({preventScroll: true});
         }
+    }
 
-        list.forEach(function(plot){
-            const card = el('div', 'lot-card status-' + plot.status + (plot.id === selectedId ? ' is-selected' : ''));
-            card.dataset.id = plot.id;
-
-            const pick = el('button', 'lot-pick');
-            pick.type = 'button';
-            pick.setAttribute('aria-pressed', plot.id === selectedId ? 'true' : 'false');
-
-            const top = el('span', 'lot-top');
-            top.appendChild(el('span', 'lot-title', plotLabel(plot)));
-            top.appendChild(el('span', 'status status-' + plot.status, plot.statusLabel));
-            pick.appendChild(top);
-
-            const meta = [];
-            if (plot.area) meta.push(formatArea(plot.area));
-            meta.push(plot.street || 'Brakastølen');
-            pick.appendChild(el('span', 'lot-meta', meta.join(' · ')));
-
-            let priceText = 'Ta kontakt for pris';
-            if (plot.status === 'sold') {
-                priceText = 'Solgt';
-            } else if (plot.price) {
-                priceText = formatPrice(plot.price);
-            }
-            pick.appendChild(el('span', 'lot-price', priceText));
-            pick.addEventListener('click', function(){ choose(plot.id, false); });
-            card.appendChild(pick);
-            cardsBox.appendChild(card);
-        });
+    // Scroll inside the list only. scrollIntoView would scroll the page too, and on a phone
+    // that pulled the map the visitor had just tapped out of sight.
+    function revealInList(card, behavior){
+        const box = cardsBox.getBoundingClientRect();
+        const rect = card.getBoundingClientRect();
+        let delta = 0;
+        if (rect.top < box.top) delta = rect.top - box.top;
+        else if (rect.bottom > box.bottom) delta = rect.bottom - box.bottom;
+        if (delta) cardsBox.scrollBy({top: delta, behavior: behavior || scrollBehavior});
     }
 
     // ------------------------------------------------------------
-    // The map – one shape per plot that has a position: its real outline from
-    // the site plan, or a standard parcel turned to the road
+    // The map – one link per plot from the server; here they pick the plot instead
     // ------------------------------------------------------------
-    function buildMap(){
-        plots.forEach(function(plot, index){
-            if (plot.x === null || plot.y === null) return;
-
-            const group = document.createElementNS(SVG_NS, 'g');
-            group.setAttribute('class', 'plot');
-            group.setAttribute('role', 'button');
-            group.setAttribute('tabindex', '0');
-            group.setAttribute('aria-label', plotLabel(plot) + ', ' + plot.statusLabel.toLowerCase());
-            group.dataset.id = plot.id;
-
-            const shape = document.createElementNS(SVG_NS, 'path');
-            shape.setAttribute('class', 'parcel');
-            const label = document.createElementNS(SVG_NS, 'text');
-            label.setAttribute('class', 'parcel-number');
-            label.textContent = plot.number;
-
-            if (plot.shape) {
-                shape.setAttribute('d', plot.shape);
-                label.setAttribute('x', plot.x);
-                label.setAttribute('y', plot.y + 1);
-                group.appendChild(shape);
-                group.appendChild(label);
-            } else {
-                // Slightly different sizes so the plots don't look stamped out
-                const width = 52 + (index % 3) * 2;
-                const height = 38 + (index % 2) * 2;
-                const placed = document.createElementNS(SVG_NS, 'g');
-                placed.setAttribute('transform', 'translate(' + plot.x + ' ' + plot.y + ') rotate(' + plot.rotation + ')');
-                shape.setAttribute('d', 'M' + (-width / 2) + ' ' + (-height / 2) + ' L' + (width / 2 - 7) + ' ' + (-height / 2) +
-                    ' L' + (width / 2) + ' ' + (height / 2 - 5) + ' L' + (-width / 2 + 5) + ' ' + (height / 2) + ' Z');
-                label.setAttribute('y', '1');
-                placed.appendChild(shape);
-                placed.appendChild(label);
-                group.appendChild(placed);
-            }
-
-            group.addEventListener('click', function(){ choose(plot.id, true); });
-            group.addEventListener('keydown', function(e){
-                if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    choose(plot.id, true);
-                }
-            });
-            // The hover tooltip is for mice only – on a phone a tap selects the plot instead
-            group.addEventListener('mouseenter', function(){ if (canHover) showTooltip(plot); });
-            group.addEventListener('mousemove', moveTooltip);
-            group.addEventListener('mouseleave', function(){ tooltip.hidden = true; });
-            plotLayer.appendChild(group);
-        });
-    }
-
     function showTooltip(plot){
         tooltip.replaceChildren();
         tooltip.appendChild(el('strong', '', plotLabel(plot)));
@@ -259,20 +217,52 @@ document.addEventListener('DOMContentLoaded', function(){
 
     function renderMap(list){
         const visible = new Set(list.map(function(plot){ return plot.id; }));
-        plotLayer.querySelectorAll('.plot').forEach(function(group){
-            const plot = byId.get(Number(group.dataset.id));
-            const selected = plot.id === selectedId;
-            group.setAttribute('class', 'plot status-' + plot.status +
-                (selected ? ' is-selected' : '') + (!visible.has(plot.id) && !selected ? ' is-filtered' : ''));
-            group.setAttribute('aria-pressed', selected ? 'true' : 'false');
+        shapesById.forEach(function(shape, id){
+            const plot = byId.get(id);
+            if (!plot) return;
+            const selected = id === selectedId;
+            shape.setAttribute('class', 'plot status-' + plot.status +
+                (selected ? ' is-selected' : '') + (!visible.has(id) && !selected ? ' is-filtered' : ''));
+            shape.setAttribute('aria-pressed', selected ? 'true' : 'false');
         });
-        renderSelectedCard();
     }
+
+    // A link to the plot's page without JavaScript; here a button that picks the plot.
+    // Ctrl/⌘- or shift-click still opens the page itself.
+    function makePicker(link, id, fromMap){
+        link.setAttribute('role', 'button');
+        link.addEventListener('click', function(e){
+            if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+            e.preventDefault();
+            choose(id, fromMap);
+        });
+        link.addEventListener('keydown', function(e){
+            if (e.key === ' ') {
+                e.preventDefault();
+                choose(id, fromMap);
+            }
+        });
+    }
+
+    cardsById.forEach(function(card, id){
+        makePicker(card.querySelector('.lot-pick'), id, false);
+    });
+    shapesById.forEach(function(shape, id){
+        const plot = byId.get(id);
+        if (!plot) return;
+        makePicker(shape, id, true);
+        // The hover tooltip is for mice only – on a phone a tap selects the plot instead
+        shape.addEventListener('mouseenter', function(){ if (canHover) showTooltip(plot); });
+        shape.addEventListener('mousemove', moveTooltip);
+        shape.addEventListener('mouseleave', function(){ tooltip.hidden = true; });
+    });
 
     // ------------------------------------------------------------
     // The card for the chosen plot
     // ------------------------------------------------------------
     function renderSelectedCard(){
+        if (selectedId === shownId) return;
+        shownId = selectedId;
         const plot = byId.get(selectedId);
         selectedCard.replaceChildren();
         if (!plot) {
@@ -290,8 +280,11 @@ document.addEventListener('DOMContentLoaded', function(){
         close.type = 'button';
         close.setAttribute('aria-label', 'Lukk detaljene');
         close.addEventListener('click', function(){
+            const closedId = selectedId;
             selectedId = null;
             render();
+            forgetInAddress();
+            focusPlot(closedId);
         });
         top.appendChild(close);
         selectedCard.appendChild(top);
@@ -334,7 +327,9 @@ document.addEventListener('DOMContentLoaded', function(){
         action.type = 'button';
         if (plot.status === 'available') {
             action.textContent = 'Avtal visning av tomten';
-            action.addEventListener('click', function(){ openDialog(plot); });
+            action.addEventListener('click', function(){
+                if (window.plotInquiry) window.plotInquiry.open(plot);
+            });
         } else {
             action.textContent = plot.status === 'reserved' ? 'Tomten er reservert' : 'Tomten er solgt';
             action.disabled = true;
@@ -386,6 +381,11 @@ document.addEventListener('DOMContentLoaded', function(){
             });
         }
 
+        // Everything about the plot – map, costs, documents – on its own page, to read or share
+        const page = el('a', 'card-page-link', 'Alt om ' + plotLabel(plot).toLowerCase());
+        page.href = plot.url;
+        selectedCard.appendChild(page);
+
         if (plot.finnUrl) {
             const finn = el('a', 'card-link', 'Se annonsen på FINN');
             finn.href = plot.finnUrl;
@@ -396,19 +396,57 @@ document.addEventListener('DOMContentLoaded', function(){
         }
     }
 
+    // ------------------------------------------------------------
+    // Choosing a plot
+    // ------------------------------------------------------------
+    // On a phone the details sit under the map. After a tap on the map, bring the top of them
+    // into view – just enough to see which plot was chosen – instead of jumping to the list.
+    function peekDetail(){
+        const card = detail.getBoundingClientRect();
+        if (card.top < mapBox.getBoundingClientRect().bottom - 1) return;  // beside the map: already in view
+        const hidden = card.top + DETAIL_PEEK - window.innerHeight;
+        if (hidden > 0) window.scrollBy({top: hidden, behavior: scrollBehavior});
+    }
+
     function choose(id, fromMap){
         selectedId = id;
         render();
-        const card = cardsBox.querySelector('.lot-card[data-id="' + id + '"]');
-        if (card && fromMap) {
-            card.scrollIntoView({block: 'nearest', behavior: 'smooth'});
+        showInAddress(byId.get(id));
+        const card = cardsById.get(id);
+        if (card && !card.hidden) revealInList(card);
+        if (fromMap) peekDetail();
+    }
+
+    // After the details close, focus goes back to the plot in the list (or on the map) instead
+    // of falling to the top of the page
+    function focusPlot(id){
+        const card = cardsById.get(id);
+        if (card && !card.hidden) {
+            card.querySelector('.lot-pick').focus({preventScroll: true});
+            return;
+        }
+        const shape = shapesById.get(id);
+        if (shape) {
+            shape.focus({preventScroll: true});
+            return;
+        }
+        focusFirstCard();
+    }
+
+    function focusFirstCard(){
+        const first = Array.prototype.find.call(cardsBox.children, function(card){ return !card.hidden && card.dataset.id; });
+        if (first) {
+            first.querySelector('.lot-pick').focus({preventScroll: true});
+        } else {
+            filters.elements.search.focus({preventScroll: true});
         }
     }
 
     function render(){
         const list = filteredPlots();
-        renderCards(list);
+        renderList(list);
         renderMap(list);
+        renderSelectedCard();
     }
 
     function resetFilters(){
@@ -418,6 +456,64 @@ document.addEventListener('DOMContentLoaded', function(){
         updatePriceRange();
         render();
     }
+
+    // ------------------------------------------------------------
+    // The chosen plot in the address: /tomter/#tomt-11 (or ?tomt=11) opens the picker on it.
+    // replaceState, not pushState: picking ten plots must not take ten presses of «Tilbake».
+    // ------------------------------------------------------------
+    function pageAddress(hash){
+        // ?tomt=11 has done its job once a plot is picked by hand
+        const params = new URLSearchParams(window.location.search);
+        params.delete('tomt');
+        const query = params.toString();
+        return window.location.pathname + (query ? '?' + query : '') + hash;
+    }
+
+    function showInAddress(plot){
+        if (plot) history.replaceState(history.state, '', pageAddress(HASH_PREFIX + plot.slug));
+    }
+
+    function forgetInAddress(){
+        if (window.location.hash.indexOf(HASH_PREFIX) === 0 || window.location.search.indexOf('tomt=') !== -1) {
+            history.replaceState(history.state, '', pageAddress(''));
+        }
+    }
+
+    function plotFromAddress(){
+        let key = '';
+        if (window.location.hash.indexOf(HASH_PREFIX) === 0) {
+            try {
+                key = decodeURIComponent(window.location.hash.slice(HASH_PREFIX.length));
+            } catch (error) {  // a broken %-escape in a hand-typed link
+                key = '';
+            }
+        } else {
+            key = new URLSearchParams(window.location.search).get('tomt') || '';
+        }
+        // The same form as the plot's slug on the server: 'T10' -> 't10'
+        key = key.trim().toLowerCase().replace(/\s+/g, '-');
+        return key ? bySlug.get(key) || null : null;
+    }
+
+    // A shared sold or reserved plot must still show in the list
+    function makeListable(plot){
+        if (plot.status !== 'available') filters.elements.only_available.checked = false;
+    }
+
+    // The map and the details first – the browser's own jump to #tomt-11 would show only the list card
+    function showPicker(){
+        root.querySelector('.picker-grid').scrollIntoView({block: 'start', behavior: 'auto'});
+        const card = cardsById.get(selectedId);
+        if (card && !card.hidden) revealInList(card, 'auto');
+    }
+
+    window.addEventListener('hashchange', function(){
+        const plot = plotFromAddress();
+        if (!plot) return;
+        makeListable(plot);
+        choose(plot.id, false);
+        showPicker();
+    });
 
     // ------------------------------------------------------------
     // Zoom and drag the map. At normal size the map stays put; zoomed in, it can be
@@ -518,222 +614,6 @@ document.addEventListener('DOMContentLoaded', function(){
     viewport.addEventListener('pointercancel', stopDrag);
 
     // ------------------------------------------------------------
-    // Viewing request – posted to the contact form in the background
-    // ------------------------------------------------------------
-    const status = form.querySelector('[data-form-status]');
-    const submit = form.querySelector('button[type="submit"]');
-
-    function clearErrors(){
-        form.querySelectorAll('ul.errorlist').forEach(function(list){ list.remove(); });
-        form.querySelectorAll('[aria-invalid]').forEach(function(input){ input.removeAttribute('aria-invalid'); });
-    }
-
-    function showFieldError(name, message){
-        const input = form.elements[name];
-        if (!input || input.type === 'hidden') return false;
-        input.setAttribute('aria-invalid', 'true');
-        const list = el('ul', 'errorlist');
-        list.appendChild(el('li', '', message));
-        input.closest('.field').appendChild(list);
-        return true;
-    }
-
-    function showStatus(message, isError){
-        status.textContent = message;
-        status.classList.toggle('is-error', Boolean(isError));
-        status.hidden = false;
-    }
-
-    // The chosen plot, cut out of the site plan and zoomed in, for the dialog's side panel
-    const MINI_MAP_SIZE = [240, 170];
-    const planImage = svg.querySelector('image');
-
-    function drawMiniMap(plot){
-        const box = root.querySelector('[data-dialog-map]');
-        box.replaceChildren();
-        if (plot.x === null || plot.y === null || !planImage) {
-            box.hidden = true;
-            return;
-        }
-        box.hidden = false;
-        const mini = document.createElementNS(SVG_NS, 'svg');
-        mini.setAttribute('viewBox', [plot.x - MINI_MAP_SIZE[0] / 2, plot.y - MINI_MAP_SIZE[1] / 2,
-            MINI_MAP_SIZE[0], MINI_MAP_SIZE[1]].join(' '));
-        const image = document.createElementNS(SVG_NS, 'image');
-        image.setAttribute('href', planImage.getAttribute('href'));
-        image.setAttribute('width', planImage.getAttribute('width'));
-        image.setAttribute('height', planImage.getAttribute('height'));
-        mini.appendChild(image);
-        // The other plots, faintly, so the chosen one is seen among its neighbours
-        plots.forEach(function(other){
-            if (!other.shape || other.id === plot.id) return;
-            const path = document.createElementNS(SVG_NS, 'path');
-            path.setAttribute('d', other.shape);
-            path.setAttribute('class', 'mini-other status-' + other.status);
-            mini.appendChild(path);
-        });
-        const chosen = document.createElementNS(SVG_NS, 'path');
-        chosen.setAttribute('class', 'mini-chosen');
-        chosen.setAttribute('d', plot.shape || ('M' + (plot.x - 24) + ' ' + (plot.y - 18) + ' h48 v36 h-48 Z'));
-        mini.appendChild(chosen);
-        const label = document.createElementNS(SVG_NS, 'text');
-        label.setAttribute('x', plot.x);
-        label.setAttribute('y', plot.y + 1);
-        label.textContent = plot.number;
-        mini.appendChild(label);
-        box.appendChild(mini);
-    }
-
-    function fillPlotPanel(plot){
-        root.querySelector('[data-dialog-plot-name]').textContent = plotLabel(plot);
-        const facts = root.querySelector('[data-dialog-facts]');
-        facts.replaceChildren();
-        const rows = [];
-        if (plot.street) rows.push(['Adresse', plot.street]);
-        if (plot.area) rows.push(['Størrelse', formatArea(plot.area)]);
-        if (plot.altitude) rows.push(['Høyde', 'ca. ' + numberFormat.format(plot.altitude) + ' moh.']);
-        if (plot.view) rows.push(['Utsikt', plot.view]);
-        rows.push(['Pris', plot.price ? formatPrice(plot.price) + ' + omk.*' : 'Ta kontakt']);
-        rows.forEach(function(row){
-            const item = el('div');
-            item.appendChild(el('dt', '', row[0]));
-            item.appendChild(el('dd', '', row[1]));
-            facts.appendChild(item);
-        });
-        drawMiniMap(plot);
-    }
-
-    const doneView = root.querySelector('[data-dialog-done]');
-
-    function openDialog(plot){
-        clearErrors();
-        status.hidden = true;
-        submit.disabled = false;
-        form.hidden = false;
-        doneView.hidden = true;
-        form.elements.plot.value = plot.id;
-        fillPlotPanel(plot);
-        root.querySelector('[data-dialog-intro]').textContent =
-            'Uforpliktende visning av ' + plotLabel(plot).toLowerCase() + '. Vi tar kontakt for å finne et tidspunkt som passer.';
-        const suggestion = 'Hei! Jeg ønsker mer informasjon og gjerne en visning av ' + plotLabel(plot).toLowerCase() + '.';
-        // Keep what the visitor wrote themselves; only swap our own suggestion for the new plot
-        const message = form.elements.message;
-        if (!message.value || message.value === message.dataset.suggested) {
-            message.value = suggestion;
-            message.dataset.suggested = suggestion;
-        }
-        document.documentElement.classList.add('dialog-open');
-        if (typeof dialog.showModal === 'function') {
-            dialog.showModal();
-        } else {
-            dialog.setAttribute('open', '');
-        }
-        // Start at the top, with the heading in view, even if the form was scrolled last time
-        dialog.querySelector('.dialog-main').scrollTop = 0;
-        form.elements.name.focus({preventScroll: true});
-    }
-
-    function closeDialog(){
-        if (typeof dialog.close === 'function') {
-            dialog.close();
-        } else {
-            dialog.removeAttribute('open');
-            document.documentElement.classList.remove('dialog-open');
-        }
-    }
-
-    // Escape, the close buttons and «Se flere tomter» all end here
-    dialog.addEventListener('close', function(){
-        document.documentElement.classList.remove('dialog-open');
-    });
-    root.querySelectorAll('[data-dialog-close]').forEach(function(button){
-        button.addEventListener('click', closeDialog);
-    });
-    // A click on the dimmed background (outside the dialog's box) closes it
-    dialog.addEventListener('click', function(e){
-        if (e.target === dialog) closeDialog();
-    });
-
-    function showDone(name, plotName){
-        const firstName = name.trim().split(/\s+/)[0];
-        root.querySelector('[data-done-title]').textContent = firstName ? 'Takk, ' + firstName + '!' : 'Takk!';
-        root.querySelector('[data-done-text]').textContent =
-            'Forespørselen om visning av ' + plotName.toLowerCase() + ' er sendt. Vi tar kontakt med deg så snart som mulig for å avtale tid.';
-        form.hidden = true;
-        doneView.hidden = false;
-        doneView.focus();
-        // The same short burst as after the contact form (confetti.js), inside the dialog
-        if (typeof window.confetti === 'function') window.confetti(dialog);
-    }
-
-    form.addEventListener('submit', function(e){
-        e.preventDefault();
-        clearErrors();
-
-        // Same rules as the server, so a typo never costs a round trip
-        let firstInvalid = null;
-        if (!form.elements.name.value.trim()) {
-            showFieldError('name', 'Skriv inn navnet ditt.');
-            firstInvalid = form.elements.name;
-        }
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.elements.email.value.trim())) {
-            showFieldError('email', 'Skriv inn en gyldig e-postadresse.');
-            firstInvalid = firstInvalid || form.elements.email;
-        }
-        if (!form.elements.consent.checked) {
-            showFieldError('consent', 'Du må godta personvernerklæringen for å sende skjemaet.');
-            firstInvalid = firstInvalid || form.elements.consent;
-        }
-        if (firstInvalid) {
-            firstInvalid.focus();
-            return;
-        }
-
-        submit.disabled = true;
-        showStatus('Sender ...', false);
-
-        // «Når passer det best?» goes into the message, so it reaches the inquiry as plain text
-        const body = new FormData(form);
-        const when = body.get('when');
-        body.delete('when');
-        if (when) body.set('message', (body.get('message') + '\n\nPasser best: ' + when).trim());
-        const sentName = form.elements.name.value;
-        const sentPlot = root.querySelector('[data-dialog-plot-name]').textContent;
-
-        fetch(form.action, {
-            method: 'POST',
-            body: body,
-            headers: {'Accept': 'application/json', 'X-CSRFToken': form.elements.csrfmiddlewaretoken.value},
-            credentials: 'same-origin',
-        }).then(function(response){
-            if (response.status === 403) {
-                throw new Error('Skjemaet hadde ligget åpent for lenge. Last inn siden på nytt og prøv igjen – forespørselen ble ikke sendt.');
-            }
-            return response.json().then(function(data){ return {ok: response.ok, data: data}; });
-        }).then(function(result){
-            if (result.ok && result.data.ok) {
-                status.hidden = true;
-                form.elements.message.value = '';
-                form.querySelectorAll('input[name="when"]').forEach(function(input){ input.checked = false; });
-                showDone(sentName, sentPlot);
-                return;
-            }
-            const fields = result.data.fields || {};
-            let shown = false;
-            Object.keys(fields).forEach(function(name){
-                shown = showFieldError(name, fields[name][0]) || shown;
-            });
-            showStatus(result.data.error || 'Noe gikk galt. Prøv igjen, eller ring oss.', true);
-            submit.disabled = false;
-        }).catch(function(error){
-            showStatus(error.message && error.message.indexOf('Skjemaet') === 0
-                ? error.message
-                : 'Fikk ikke kontakt med serveren. Sjekk nettforbindelsen og prøv igjen.', true);
-            submit.disabled = false;
-        });
-    });
-
-    // ------------------------------------------------------------
     // Wire up and draw
     // ------------------------------------------------------------
     priceMin.addEventListener('input', function(){ updatePriceRange('min'); render(); });
@@ -746,15 +626,36 @@ document.addEventListener('DOMContentLoaded', function(){
         e.preventDefault();
         resetFilters();
     });
+    // «Nullstill filtrene» in the empty list disappears once it has worked, so focus moves on
+    // to the first plot instead of being lost
+    const emptyReset = root.querySelector('[data-empty-reset]');
+    if (emptyReset) {
+        emptyReset.addEventListener('click', function(){
+            resetFilters();
+            focusFirstCard();
+        });
+    }
 
-    // Start with the first free plot chosen, so the card shows what the picker does
-    const firstFree = plots.find(function(plot){ return plot.status === 'available' && plot.x !== null; });
-    selectedId = firstFree ? firstFree.id : null;
+    // A plot from the address (/tomter/#tomt-11), or else the first free plot, so the card
+    // shows what the picker does
+    const linked = plotFromAddress();
+    if (linked) {
+        selectedId = linked.id;
+        makeListable(linked);
+    } else {
+        const firstFree = plots.find(function(plot){ return plot.status === 'available' && plot.x !== null; });
+        selectedId = firstFree ? firstFree.id : null;
+    }
 
-    buildMap();
     fitMapToScreen();
     updatePriceRange();
     render();
+
+    if (linked) {
+        showPicker();
+        // The browser jumps to #tomt-11 by itself while the page loads – come back to the map after it
+        window.addEventListener('load', showPicker, {once: true});
+    }
 
     let resizeTimer = null;
     window.addEventListener('resize', function(){

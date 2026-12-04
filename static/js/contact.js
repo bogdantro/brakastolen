@@ -19,11 +19,31 @@ document.addEventListener('DOMContentLoaded', function(){
         }, 'Skriv inn et gyldig telefonnummer, f.eks. 482 58 000.'],
     ];
 
+    const submitButton = form.querySelector('button[type="submit"]');
+    const submitLabel = submitButton ? submitButton.innerHTML : '';
+
+    // Both our own errors and the server's (shown after a reload), so they never stack up
     function clearError(input){
         input.removeAttribute('aria-invalid');
-        const list = input.parentNode.querySelector('ul.errorlist.js');
-        if (list) list.remove();
+        input.parentNode.querySelectorAll('ul.errorlist').forEach(function(list){ list.remove(); });
     }
+
+    // Disabled while sending, so a double click or an impatient second tap never sends twice
+    function setSending(sending){
+        if (!submitButton) return;
+        submitButton.disabled = sending;
+        if (sending){
+            submitButton.setAttribute('aria-busy', 'true');
+            submitButton.textContent = 'Sender …';
+        } else {
+            submitButton.removeAttribute('aria-busy');
+            submitButton.innerHTML = submitLabel;  // our own fixed markup (text and arrow icon), never user data
+        }
+    }
+
+    // Back button after sending: the browser may show this page from its memory with the
+    // button still disabled, so switch it back on
+    window.addEventListener('pageshow', function(){ setSending(false); });
 
     function showError(input, message){
         clearError(input);
@@ -58,6 +78,8 @@ document.addEventListener('DOMContentLoaded', function(){
         if (firstInvalid){
             e.preventDefault();
             firstInvalid.focus();
+            return;
         }
+        setSending(true);
     });
 });

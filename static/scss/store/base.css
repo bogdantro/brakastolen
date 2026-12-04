@@ -7,7 +7,7 @@
 }
 
 h2 {
-  font-size: clamp(36px, 3.9vw, 64px);
+  font-size: var(--section-title);
   line-height: 1.04;
   letter-spacing: -0.02em;
 }
@@ -37,7 +37,8 @@ h3 {
   color: #33434A;
 }
 .prose h2 {
-  font-size: clamp(30px, 2.6vw, 42px);
+  font-size: max(21px, var(--section-title) * 0.65);
+  line-height: 1.15;
   margin: 1.6em 0 0.5em;
   color: #0B1619;
 }
@@ -267,6 +268,10 @@ h3 {
 }
 .news-list h2, .news-list h3 {
   transition: color 0.25s ease;
+}
+.news-list h2 {
+  line-height: 1.15;
+  letter-spacing: -0.01em;
 }
 .news-list p {
   color: #4B5A61;
@@ -585,7 +590,7 @@ html.dialog-open {
 }
 .thanks-dialog h2 {
   margin: 0 0 14px;
-  font-size: clamp(34px, 5vw, 44px);
+  font-size: clamp(28px, 4.1vw, 36px);
   line-height: 1.1;
   color: #0B1619;
   outline: none;
@@ -680,7 +685,7 @@ html.dialog-open {
     max-width: none;
   }
   .page-header h1 {
-    font-size: clamp(34px, 9vw, 56px);
+    font-size: var(--page-title);
     line-height: 1.08;
   }
   .page-header .meta {
@@ -710,6 +715,9 @@ html.dialog-open {
   .news-list a {
     gap: 6px;
     padding: 24px 0;
+  }
+  .news-list h2 {
+    font-size: 23px;
   }
   .data-table thead {
     display: none;
@@ -757,7 +765,7 @@ html.dialog-open {
     padding: calc(var(--u) * 200) calc(var(--u) * 116) calc(var(--u) * 90);
   }
   .page-header h1 {
-    font-size: clamp(48px, var(--u) * 88, 96px);
+    font-size: var(--page-title);
     line-height: 1.06;
   }
   .page-header .meta {
@@ -791,6 +799,9 @@ html.dialog-open {
     grid-template-columns: calc(var(--u) * 240) 1fr;
     gap: calc(var(--u) * 40);
     padding: calc(var(--u) * 30) 0;
+  }
+  .news-list h2 {
+    font-size: clamp(28px, calc(var(--u) * 38), 36px);
   }
   .news-list a {
     grid-template-columns: calc(var(--u) * 240) 1fr;
@@ -1002,10 +1013,6 @@ html.dialog-open {
   .split {
     gap: 40px;
   }
-  .split-head h2,
-  .section-head h2 {
-    font-size: 46px;
-  }
   .steps {
     grid-template-columns: repeat(3, 1fr);
     gap: 40px 24px;
@@ -1046,6 +1053,44 @@ html.dialog-open {
     transform: none;
     transition: none;
   }
+}
+.breadcrumbs {
+  margin-bottom: 18px;
+  font-size: 15px;
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 12px rgba(4, 14, 17, 0.45);
+}
+.breadcrumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.breadcrumbs li {
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+}
+.breadcrumbs li + li::before {
+  content: "/";
+  margin: 0 10px;
+  opacity: 0.6;
+}
+.breadcrumbs a {
+  color: inherit;
+  opacity: 0.85;
+  text-decoration: none;
+}
+.breadcrumbs a:hover, .breadcrumbs a:focus-visible {
+  opacity: 1;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.breadcrumbs [aria-current] {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 /*# sourceMappingURL=base.css.map */

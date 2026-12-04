@@ -6,6 +6,7 @@ Facts come from the old website and Brønnøysundregistrene (checked 20.10.2026)
 """
 from django.conf import settings
 from django.templatetags.static import static
+from django.urls import NoReverseMatch, reverse
 
 BUSINESS = {
     # The brand visitors know; the legal company behind it is Tranberg Utvikling AS
@@ -94,44 +95,55 @@ PARTNERS = [
 # The cabin suppliers and builders shown as cards on the homepage («Våre hytteleverandører»).
 # Texts written from each company's own website (read 22.10.2026); photos from those sites are
 # in static/images/suppliers/. Tinde and Leve get a large card (FEATURED_SUPPLIERS: their section
-# on the Hytter page is the last field); the rest a smaller one. (name, what they are, text, link, photo)
+# on the Hytter page is the next field); the rest a smaller one. The last field is the photo's alt text
+# (what it shows – the suppliers' photos are from their own sites, not necessarily from Vaset).
+# (name, what they are, text, link, photo[, anchor], alt)
 FEATURED_SUPPLIERS = [
     ('Tinde Hytter', 'Stedet for dine beste stunder',
      'Serier av kvalitetshytter, alle med hver sine særtrekk – bygget spesielt for deg og dine.',
-     'https://www.tindehytter.no', 'images/projects/tinde-vaset-3939.jpg', 'tinde'),
+     'https://www.tindehytter.no', 'images/projects/tinde-vaset-3939.jpg', 'tinde',
+     'Stue med store vinduer og fjellutsikt i Tinde-hytte på Vaset'),
     ('Leve Hytter', 'Tidløst design og solid håndverk',
      'Hytteserien Vy er tegnet sammen med en av Norges fremste arkitekter, i flere grunnmodeller og størrelser.',
-     'https://www.levehytter.no', 'images/projects/leve-hytter-vy-overblikk.jpg', 'leve'),
+     'https://www.levehytter.no', 'images/projects/leve-hytter-vy-overblikk.jpg', 'leve',
+     'Hytte fra Leve Hytter, serien Vy, i vinterlandskap med skiløpere'),
 ]
 SUPPLIERS = [
     ('Telemarkhytter', 'Hytteleverandør i FAUN Gruppen',
      'Nøkkelferdige hytter på ett plan, med hems eller oppstue – tilpasset dine behov, med rådgivere fra første møte.',
-     'https://telemarkhytter.no', 'images/suppliers/telemarkhytter.jpg'),
+     'https://telemarkhytter.no', 'images/suppliers/telemarkhytter.jpg',
+     'Mørk hytte med torvtak og terrasse i sommerfjellet, fra Telemarkhytter'),
     ('Øverbygg', 'Hytteleverandør i FAUN Gruppen',
      'Skreddersydde tømmerhytter i ekte norsk laft fra Snåsa – over 1400 hytter og boliger levert gjennom mer enn 35 år.',
-     'https://overbygg.no', 'images/suppliers/overbygg.jpg'),
+     'https://overbygg.no', 'images/suppliers/overbygg.jpg',
+     'Laftet tømmerhytte med torvtak og stor veranda i kveldssol, fra Øverbygg'),
     ('Nordlyshytter', 'Hytteleverandør i FAUN Gruppen',
      'Mye lys og luft og store vindusflater. Leveres som byggesett, elektroklare eller nøkkelferdige hytter.',
-     'https://nordlyshytter.no', 'images/suppliers/nordlyshytter.jpg'),
+     'https://nordlyshytter.no', 'images/suppliers/nordlyshytter.jpg',
+     'Hytte med torvtak og store vindusflater i solnedgang, fra Nordlyshytter'),
     ('Familiehytta', 'Hytteleverandør i FAUN Gruppen',
      'Over 5000 leverte hytter, på ett plan eller med hems – en trygg prosess fra første møte til nøkkel i døra.',
-     'https://familiehytta.no', 'images/suppliers/familiehytta.jpg'),
+     'https://familiehytta.no', 'images/suppliers/familiehytta.jpg',
+     'Mørk hytte i snødekt skog med lys i vinduene, fra Familiehytta'),
     ('Slidre Bygg & Prosjektering', 'Totalentreprenør i Vestre Slidre',
      'Lokalt forankret totalentreprenør med 18 ansatte og lang erfaring med arkitekttegnede prosjekter.',
-     'https://www.slidre-bygg.no', 'images/suppliers/slidrebygg.jpg'),
+     'https://www.slidre-bygg.no', 'images/suppliers/slidrebygg.jpg',
+     'Moderne hytte med store glassflater i vinterlandskap, fra Slidre Bygg & Prosjektering'),
     ('RH Kvalitetsbygg', 'Byggmester på Lillehammer',
      'Sentralt godkjent byggmester med over 20 års erfaring – spesialister på laft og stavlaft, fra grunnarbeid til nøkkelferdig.',
-     'https://www.rhkvalitetsbygg.no', 'images/suppliers/rhkvalitetsbygg.jpg'),
+     'https://www.rhkvalitetsbygg.no', 'images/suppliers/rhkvalitetsbygg.jpg',
+     'Stor laftet hytte med glassfasade og torvtak på fjellet, fra RH Kvalitetsbygg'),
     # Added at the client's request (06.11.2026); text and photo from va-as.no
     ('VA Entreprenør', 'Maskinentreprenør fra Valdres',
      'Opparbeider tomt og grunnmur – totalleverandør av grunn- og gravearbeid, infrastruktur, betong og fundamentering.',
-     'https://va-as.no', 'images/suppliers/va-entreprenor.jpg'),
+     'https://va-as.no', 'images/suppliers/va-entreprenor.jpg',
+     'Gravemaskin og dumper fra VA Entreprenør i arbeid i et snødekt hyttefelt'),
 ]
 
 FAQ = [
     {
         'question': 'Hva koster en hyttetomt på Brakastølen?',
-        'answer': 'Tomtene har pris fra 900 000 kr pluss omkostninger. Ta kontakt for prospekt med pris på de ledige tomtene.',
+        'answer': f"Tomtene har pris fra {BUSINESS['price_from_display']} pluss omkostninger. Ta kontakt for prospekt med pris på de ledige tomtene.",
     },
     {
         'question': 'Er det byggeklausul på tomtene?',
@@ -152,8 +164,8 @@ FAQ = [
     {
         'question': 'Hvor ligger Brakastølen?',
         'answer': (
-            'Brakastølen ligger på Vaset i Vestre Slidre kommune, ved Panoramavegen mellom Valdres og Hemsedal – '
-            'ca. 18 km nordvest for Fagernes og ca. 200 km fra Oslo.'
+            f"Brakastølen ligger på Vaset i {BUSINESS['municipality']} kommune, ved Panoramavegen mellom Valdres og Hemsedal – "
+            f"{BUSINESS['distances']['Fagernes']} nordvest for Fagernes og {BUSINESS['distances']['Oslo']} fra Oslo."
         ),
     },
     {
@@ -165,7 +177,10 @@ FAQ = [
     },
     {
         'question': 'Hvordan avtaler jeg visning?',
-        'answer': 'Ring grunneier og utbygger på 482 58 000, send e-post til post@brakastolen.no eller fyll ut kontaktskjemaet, så avtaler vi en personlig visning.',
+        'answer': (
+            f"Ring grunneier og utbygger på {BUSINESS['phone_display']}, send e-post til {BUSINESS['email']} "
+            'eller fyll ut kontaktskjemaet, så avtaler vi en personlig visning.'
+        ),
     },
 ]
 
@@ -192,20 +207,27 @@ def place_id():
 
 
 def business_schema():
+    """The company. An Organization, not a LocalBusiness: its address is the office in Gjøvik,
+    while the coordinates and map belong to the cabin area – that is the #place node."""
     b = BUSINESS
     data = {
-        '@type': 'LocalBusiness',
+        '@type': 'Organization',
         '@id': organization_id(),
         'name': b['name'],
         'alternateName': b['company'],
         'legalName': b['legal_name'],
         'description': b['description'],
         'url': site_url() + '/',
-        'logo': absolute(static('images/logo/logo-brakastolen-hvit.png')),
+        # Dark logo on a solid background: the white logo was invisible where Google shows it
+        'logo': {
+            '@type': 'ImageObject',
+            'url': absolute(static('images/logo/logo-schema.png')),
+            'width': 512,
+            'height': 512,
+        },
         'image': absolute(static('images/hero/hero-1-tranberg-utvikling-vaset.jpg')),
         'telephone': b['phone'],
         'email': b['email'],
-        'priceRange': f"Fra {b['price_from_display']}",
         'identifier': {
             '@type': 'PropertyValue',
             'propertyID': 'Organisasjonsnummer',
@@ -219,8 +241,6 @@ def business_schema():
             'addressRegion': b['region'],
             'addressCountry': b['country'],
         },
-        'geo': {'@type': 'GeoCoordinates', 'latitude': b['latitude'], 'longitude': b['longitude']},
-        'hasMap': b['maps_url'],
         'areaServed': [{'@type': 'Place', 'name': place} for place in b['area_served']],
         'knowsAbout': b['services'] + ['Hytte på Vaset', 'Hyttefelt i Valdres'],
         'foundingDate': b['founding_date'],
@@ -234,7 +254,7 @@ def business_schema():
             'areaServed': 'NO',
             'availableLanguage': ['Norwegian'],
         },
-        'containsPlace': {'@id': place_id()},
+        'location': {'@id': place_id()},
     }
     if b['same_as']:
         data['sameAs'] = b['same_as']
@@ -258,6 +278,7 @@ def place_schema():
             'addressCountry': b['country'],
         },
         'geo': {'@type': 'GeoCoordinates', 'latitude': b['latitude'], 'longitude': b['longitude']},
+        'hasMap': b['maps_url'],
         'containedInPlace': {'@type': 'AdministrativeArea', 'name': f"{b['municipality']} kommune"},
     }
 
@@ -312,5 +333,107 @@ def faq_schema(faq=None):
     }
 
 
+# Plot status -> schema.org availability
+PLOT_AVAILABILITY = {
+    'available': 'https://schema.org/InStock',
+    'reserved': 'https://schema.org/Reserved',
+    'sold': 'https://schema.org/SoldOut',
+}
+
+
+def plot_url(plot):
+    """The plot's own page ('/tomter/21/'), or its spot on /tomter/ if plots have no page of their own."""
+    if hasattr(plot, 'get_absolute_url'):
+        try:
+            return plot.get_absolute_url()
+        except NoReverseMatch:
+            pass
+    return f"{reverse('tomter')}#tomt-{plot.number}"
+
+
+def plot_id(plot):
+    """Stable @id for a plot, the same on /tomter/ and on the plot's own page."""
+    url = absolute(plot_url(plot))
+    return url if '#' in url else url + '#tomt'
+
+
+def plot_facts(plot):
+    """Area, height and view as schema.org PropertyValues, for the plots that have them."""
+    facts = []
+    if plot.area_m2:
+        facts.append({'@type': 'PropertyValue', 'name': 'Tomteareal', 'value': plot.area_m2,
+                      'unitCode': 'MTK', 'unitText': 'm²'})
+    if plot.altitude:
+        facts.append({'@type': 'PropertyValue', 'name': 'Høyde over havet', 'value': plot.altitude, 'unitText': 'moh.'})
+    if plot.view_direction:
+        facts.append({'@type': 'PropertyValue', 'name': 'Utsikt', 'value': plot.view_direction})
+    return facts
+
+
+def plot_offer_schema(plot):
+    """One plot for sale: an Offer of a Product that is also a Place (a plot is land, not a
+    building, so not Accommodation). Used on /tomter/ and on each plot's own page."""
+    url = absolute(plot_url(plot))
+    item = {
+        '@type': ['Product', 'Place'],
+        '@id': plot_id(plot),
+        'name': f'Hyttetomt {plot.number}',
+        'category': 'Hyttetomt',
+        'url': url,
+        'containedInPlace': {'@id': place_id()},
+    }
+    if plot.street:
+        item['address'] = {
+            '@type': 'PostalAddress',
+            'streetAddress': plot.street,
+            'postalCode': BUSINESS['place_postal_code'],
+            'addressLocality': BUSINESS['place_city'],
+            'addressCountry': BUSINESS['country'],
+        }
+    if plot.latlon:
+        item['geo'] = {'@type': 'GeoCoordinates', 'latitude': round(plot.latlon[0], 5), 'longitude': round(plot.latlon[1], 5)}
+    if facts := plot_facts(plot):
+        item['additionalProperty'] = facts
+    offer = {
+        '@type': 'Offer',
+        'name': f'Hyttetomt {plot.number}',
+        'url': url,
+        'availability': PLOT_AVAILABILITY.get(plot.status, PLOT_AVAILABILITY['available']),
+        'seller': {'@id': organization_id()},
+        'itemOffered': item,
+    }
+    # A sold plot's old price is no longer an offer anyone can take
+    if plot.price and plot.status != 'sold':
+        offer['price'] = plot.price
+        offer['priceCurrency'] = 'NOK'
+    return offer
+
+
 def graph(*nodes):
     return {'@context': 'https://schema.org', '@graph': [n for n in nodes if n]}
+
+
+def plot_schema(plot):
+    """A plot's own page (/tomter/11/): the page, the plot as an Offer (plot_offer_schema, shared
+    with /tomter/) and the breadcrumbs Hjem › Tomter › Tomt 11 – as one @graph."""
+    path = plot.get_absolute_url()
+    url = absolute(path)
+    offer = plot_offer_schema(plot)
+    offer['@id'] = url + '#offer'
+    # The page shows «Solgt», not a sold plot's old price – the structured data must say the same
+    if plot.status == 'sold':
+        offer.pop('price', None)
+        offer.pop('priceCurrency', None)
+    crumbs = breadcrumb_schema([('Tomter', reverse('tomter')), (f'Tomt {plot.number}', path)])
+    crumbs['@id'] = url + '#breadcrumb'
+    page = {
+        '@type': 'ItemPage',
+        '@id': url + '#webpage',
+        'url': url,
+        'name': f"Tomt {plot.number} – hyttetomt på {BUSINESS['place_name']}",
+        'inLanguage': 'nb-NO',
+        'isPartOf': {'@id': site_url() + '/#website'},
+        'mainEntity': {'@id': offer['@id']},
+        'breadcrumb': {'@id': crumbs['@id']},
+    }
+    return graph(page, offer, crumbs)

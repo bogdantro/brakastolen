@@ -5,22 +5,25 @@ import re
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.staticfiles import finders
-from django.core.cache import cache
-from django.http import HttpResponse, HttpResponseServerError, JsonResponse
+from django.core.cache import cache, caches
+from django.http import Http404, HttpResponse, HttpResponseServerError, JsonResponse
 from django.shortcuts import redirect, render
 from django.template.loader import render_to_string
 from django.templatetags.static import static
 from django.urls import reverse
 from django.utils.cache import add_never_cache_headers
-from django.views.csrf import csrf_failure as default_csrf_failure
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.cache import never_cache
 
 from apps.blog.models import Blog
 
 from .forms import InquiryForm
+from .images import is_variant
+from .ip import client_ip
 from .models import CostItem, FieldDocument, FinnAd, Inquiry, Plot
 from .seo import BUSINESS, FAQ, FEATURED_SUPPLIERS, PARTNERS, SUPPLIERS, site_url
-from .text import format_nok
+from .spam import is_signed_form_token
+from .text import format_nok, norwegian_slugify
 from . import zapier
 
 log = logging.getLogger(__name__)
@@ -58,16 +61,17 @@ def natural_key(name):
 
 def hero_images():
     """Every image in static/images/hero, in natural order (hero-2 before hero-10), so the
-    client adds a hero photo by dropping a file in the folder. The ?v= part changes when a
-    file is replaced, so browsers never show an old cached photo."""
+    client adds a hero photo by dropping a file in the folder. Gives static paths
+    ('images/hero/hero-1.jpg') for {% responsive_img … version=True %}, whose ?v= part changes
+    when a file is replaced, so browsers never show an old cached photo. The smaller WebP
+    copies made by build_responsive_images ('hero-1-800.webp') are not slides of their own."""
     folder = finders.find('images/hero')
     if not folder:
         return []
-    files = sorted((f for f in os.listdir(folder) if f.lower().endswith(HERO_EXTENSIONS)), key=natural_key)
-    return [
-        f"{static('images/hero/' + name)}?v={int(os.path.getmtime(os.path.join(folder, name)))}"
-        for name in files
-    ]
+    names = os.listdir(folder)
+    files = sorted((f for f in names if f.lower().endswith(HERO_EXTENSIONS) and not is_variant(f, names)),
+                   key=natural_key)
+    return ['images/hero/' + name for name in files]
 
 
 def field_info():
@@ -98,6 +102,10 @@ def plot_picker_context():
     plots = Plot.objects.public().select_related('category')
     return {
         'picker_plots': [plot.as_picker_data() for plot in plots],
+        # The list and the map are in the page itself, so they work without JavaScript and
+        # search engines see every plot and its link; plot-picker.js filters and sorts them.
+        # In number order (2 before 10), as the picker's default sort.
+        'picker_plot_list': sorted(plots, key=lambda plot: natural_key(plot.number)),
         'picker_form': InquiryForm(initial={'interest': 'viewing'}, auto_id='picker_%s'),
         'field': field_info(),
     }
@@ -167,6 +175,84 @@ def personvern(request):
 
 
 # ------------------------------------------------------------------
+# Plots: one page per plot (/tomter/11/)
+# ------------------------------------------------------------------
+
+# How much of the site plan the plot page's map shows around the plot (units of the 720 × 1000
+# drawing). Same shape as the whole plan, so the map box keeps its size from plot to plot.
+PLOT_MAP_VIEW = (360, 500)
+PLAN_SIZE = (720, 1000)
+
+
+def plot_map_view_box(plot):
+    """'0 160 360 500' – the part of the plan around the plot, kept inside the drawing."""
+    if not plot.is_on_map:
+        return ''
+    width, height = PLOT_MAP_VIEW
+    left = min(max(plot.map_x - width / 2, 0), PLAN_SIZE[0] - width)
+    top = min(max(plot.map_y - height / 2, 0), PLAN_SIZE[1] - height)
+    return f'{left:g} {top:g} {width} {height}'
+
+
+def plot_page_title(plot):
+    """'Tomt 11 på Vaset – 1 600 m² hyttetomt | Brakastølen' (50–60 characters)."""
+    size = f'{plot.area_display} hyttetomt' if plot.area_m2 else 'hyttetomt i Valdres'
+    sold = ' (solgt)' if plot.status == 'sold' else ''
+    return f"Tomt {plot.number} på Vaset – {size}{sold} | {BUSINESS['name']}"
+
+
+def plot_page_description(plot):
+    """120–155 characters from the plot's own facts, e.g. 'Tomt 11 på Brakastølen, Vaset: 1 600 m²
+    hyttetomt, ca. 985 moh. ved Brakastølvegen. Pris 1 500 000 kr + omk. Avtal visning.'"""
+    facts = ', '.join(filter(None, [
+        f'{plot.area_display} hyttetomt' if plot.area_m2 else 'hyttetomt',
+        f'{plot.altitude_display} ved {plot.street}' if plot.altitude and plot.street else plot.altitude_display or plot.street,
+    ]))
+    if plot.status == 'sold':
+        text = f'Tomt {plot.number} på Brakastølen, Vaset er solgt ({facts}). Se de ledige hyttetomtene i kartet – med sol fra morgen til kveld.'
+    elif plot.status == 'reserved':
+        text = f'Tomt {plot.number} på Brakastølen, Vaset: {facts}. Tomten er reservert – se de ledige hyttetomtene, eller ta kontakt.'
+    else:
+        price = f'Pris {plot.price_display} + omk.' if plot.price else 'Ta kontakt for pris.'
+        text = f'Tomt {plot.number} på Brakastølen, Vaset: {facts}. {price} Sol fra morgen til kveld – avtal visning.'
+    if len(text) > 155:
+        text = text[:154].rsplit(' ', 1)[0] + '…'
+    return text
+
+
+def find_plot(nummer):
+    """The plot whose address part is nummer ('11', 't10', 'T10 ' all find plot T10), or None."""
+    wanted = norwegian_slugify(nummer.strip())
+    plots = sorted(Plot.objects.public().select_related('category'), key=lambda plot: natural_key(plot.number))
+    for index, plot in enumerate(plots):
+        if plot.slug == wanted:
+            return plot, plots[index - 1] if index else None, plots[index + 1] if index + 1 < len(plots) else None
+    return None, None, None
+
+
+@never_cache  # the viewing request dialog carries a CSRF token, which must never be stale
+def tomt_detail(request, nummer):
+    plot, previous_plot, next_plot = find_plot(nummer)
+    if plot is None:
+        raise Http404('Ukjent tomt')
+    # /tomter/T10/ and /tomter/t10 /: one address per plot, so Google never sees two copies
+    if nummer != plot.slug:
+        return redirect(plot.get_absolute_url(), permanent=True)
+    return render(request, 'core/tomt.html', {
+        'plot': plot,
+        'previous_plot': previous_plot,
+        'next_plot': next_plot,
+        'map_plots': Plot.objects.public(),
+        'map_view_box': plot_map_view_box(plot),
+        'page_title': plot_page_title(plot),
+        'page_description': plot_page_description(plot),
+        'plot_data': plot.as_picker_data(),
+        'picker_form': InquiryForm(initial={'interest': 'viewing', 'plot': plot.pk}, auto_id='picker_%s'),
+        'field': field_info(),
+    })
+
+
+# ------------------------------------------------------------------
 # Contact form
 # ------------------------------------------------------------------
 
@@ -174,18 +260,14 @@ INQUIRY_RATE_LIMIT = 10       # inquiries per IP ...
 INQUIRY_RATE_WINDOW = 60 * 60  # ... per hour; more than that counts as one spam signal
 
 
-def client_ip(request):
-    forwarded = request.META.get('HTTP_X_FORWARDED_FOR')
-    if forwarded:
-        return forwarded.split(',')[0].strip()
-    return request.META.get('REMOTE_ADDR') or ''
-
-
 def over_rate_limit(request):
+    # The 'ratelimit' cache is files on disk, shared by every gunicorn worker. In the default
+    # in-memory cache each worker would count on its own, so a bot got three times the limit.
+    counter = caches['ratelimit']
     key = f'inquiry-rate:{client_ip(request)}'
-    cache.add(key, 0, INQUIRY_RATE_WINDOW)
+    counter.add(key, 0, INQUIRY_RATE_WINDOW)
     try:
-        count = cache.incr(key)
+        count = counter.incr(key)
     except ValueError:  # the key expired between add() and incr()
         count = 1
     return count > INQUIRY_RATE_LIMIT
@@ -223,32 +305,63 @@ def kontakt(request):
             messages.success(request, f'Takk, {first_name}!' if first_name else 'Takk!', extra_tags='inquiry-sent')
             return redirect(reverse('kontakt'))
     else:
-        # "Avtal visning" links to /kontakt/?interesse=viewing so the right choice is ready
+        # "Avtal visning" links to /kontakt/?interesse=viewing so the right choice is ready.
+        # A plot page without JavaScript adds &tomt=11, so the request still says which plot.
         interest = request.GET.get('interesse', '')
         initial = {'interest': interest} if interest in dict(Inquiry.INTEREST_CHOICES) else {}
+        plot = find_plot(request.GET.get('tomt', ''))[0] if request.GET.get('tomt') else None
+        if plot:
+            initial['plot'] = plot.pk
         form = InquiryForm(initial=initial)
+        return render_kontakt(request, form, plot=plot)
     return render_kontakt(request, form)
 
 
-def render_kontakt(request, form, status=200, csrf_expired=False):
+def render_kontakt(request, form, status=200, csrf_expired=False, plot=None):
     response = render(request, 'core/kontakt.html', {
         'form': form,
         'csrf_expired': csrf_expired,
+        'chosen_plot': plot,
         **plot_picker_context(),
     }, status=status)
     add_never_cache_headers(response)
     return response
 
 
+CSRF_EXPIRED_MESSAGE = 'Siden var utløpt. Last inn siden på nytt og prøv igjen.'
+
+
 def csrf_failure(request, reason=''):
-    """The contact form's token no longer matches the cookie – usually an old tab, the back
-    button, or a dashboard login in another tab. Instead of a bare 403, give the visitor the
-    form back with what they typed and a fresh token, so one more click sends it."""
+    """A form's token no longer matches the cookie – usually an old tab, the back button, or a
+    dashboard login in another tab. Never a bare English 403:
+    - the contact form comes back with what they typed and a fresh token, so one more click sends it;
+    - the dashboard sends staff back to where they were (or to the login page) with a message;
+    - anything else gets a calm Norwegian page with a link back."""
     if request.method == 'POST' and request.path == reverse('kontakt'):
         fields = InquiryForm._meta.fields
-        form = InquiryForm(initial={name: request.POST.get(name, '') for name in fields})
-        return render_kontakt(request, form, status=403, csrf_expired=True)
-    return default_csrf_failure(request, reason)
+        initial = {name: request.POST.get(name, '') for name in fields}
+        # Keep the time the form was first shown: a fresh one would make the quick second
+        # «Send» this page asks for look «too fast», and put a real customer in the spam folder
+        posted_token = request.POST.get('form_ts', '')
+        if is_signed_form_token(posted_token):
+            initial['form_ts'] = posted_token
+        return render_kontakt(request, InquiryForm(initial=initial), status=403, csrf_expired=True)
+    if wants_json(request):
+        return JsonResponse({'error': CSRF_EXPIRED_MESSAGE}, status=403)
+    if request.path.startswith('/dashboard/'):
+        if not (request.user.is_authenticated and request.user.is_staff):
+            messages.info(request, 'Siden var utløpt. Logg inn på nytt.')
+            return redirect(reverse('dashboard_login'))
+        messages.error(request, 'Siden var utløpt, så endringen ble ikke lagret. Prøv igjen.')
+        back = request.headers.get('Referer', '')
+        if url_has_allowed_host_and_scheme(back, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
+            return redirect(back)
+        return redirect(reverse('dashboard_home'))
+    # A path like "//evil.example" would make the link leave the site
+    same_site = url_has_allowed_host_and_scheme(request.path, allowed_hosts={request.get_host()})
+    response = render(request, 'core/csrf-failure.html', {'back_url': request.path if same_site else '/'}, status=403)
+    add_never_cache_headers(response)
+    return response
 
 
 # ------------------------------------------------------------------
@@ -265,8 +378,15 @@ LLMS_FULL_CACHE_SECONDS = 60 * 60
 
 def favicon(request):
     """Browsers ask for /favicon.ico by themselves (e.g. on the sitemap), whatever the page links to.
-    static() gives the live file name, with its content hash."""
-    return redirect(static('images/favicon/favicon.ico'), permanent=True)
+    static() gives the live file name, with its content hash. Not permanent: browsers keep a 301
+    forever, and the hashed name changes whenever the icon does."""
+    return redirect(static('images/favicon/favicon.ico'))
+
+
+def gone(request):
+    """Old WordPress files (/wp-content/uploads/…) that no longer exist: 410 Gone, so Google drops
+    them faster than after a 404. Visitors still get the helpful not-found page."""
+    return render(request, '404.html', status=410)
 
 
 def robots_txt(request):

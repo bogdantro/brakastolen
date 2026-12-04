@@ -1,9 +1,14 @@
 :root {
   --u: calc(min(100vw, 2200px) / 1672);
   --sticky-top: 40px;
+  --page-title: clamp(28px, 7.38vw, 46px);
+  --section-title: calc(var(--page-title) * 0.85);
 }
 
 @media only screen and (min-width: 1140px) {
+  :root {
+    --page-title: clamp(39px, calc(var(--u) * 72), 79px);
+  }
   :root:has(.site-header.is-sticky.is-shown) {
     --sticky-top: calc(max(64px, var(--u) * 78) + 32px);
   }
@@ -68,6 +73,10 @@ a {
   outline-offset: 3px;
 }
 
+:where(.site-header, .site-footer, .hero, .page-header, .article-header) :focus-visible {
+  outline-color: #9CC3D0;
+}
+
 .skip-link {
   position: absolute;
   left: -9999px;
@@ -105,6 +114,12 @@ a {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+picture {
+  display: contents;
+}
+picture source {
+  display: none;
 }
 
 /*# sourceMappingURL=global.css.map */

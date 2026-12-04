@@ -47,9 +47,15 @@ document.addEventListener('DOMContentLoaded', function(){
         return best;
     }
 
+    // Checked on every click, so changing the system setting works without a reload
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
     function goTo(index){
         const target = slides[Math.max(0, Math.min(slides.length - 1, index))];
-        track.scrollTo({left: target.offsetLeft - slides[0].offsetLeft, behavior: 'smooth'});
+        track.scrollTo({
+            left: target.offsetLeft - slides[0].offsetLeft,
+            behavior: reducedMotion.matches ? 'auto' : 'smooth'
+        });
     }
 
     function update(){

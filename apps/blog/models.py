@@ -1,5 +1,6 @@
 from django.db import models
 from django.urls import reverse
+from django.utils import timezone
 
 from apps.core.text import norwegian_slugify
 
@@ -23,6 +24,12 @@ class Blog(models.Model):
     is_published = models.BooleanField('Publisert', default=True)
     meta_title = models.CharField('SEO-tittel', max_length=70, blank=True)
     meta_description = models.CharField('SEO-beskrivelse', max_length=160, blank=True)
+    # The date visitors and search engines see. Separate from created_at, so news moved over from
+    # the old website keep their real dates and the client can back-date a post.
+    published_at = models.DateTimeField(
+        'Publiseringsdato', default=timezone.now,
+        help_text='Datoen som vises på nyheten. Nyhetene sorteres etter denne datoen.',
+    )
     created_at = models.DateTimeField('Opprettet', auto_now_add=True)
     updated_at = models.DateTimeField('Sist endret', auto_now=True)
 
@@ -31,7 +38,7 @@ class Blog(models.Model):
     class Meta:
         verbose_name = 'Nyhet'
         verbose_name_plural = 'Nyheter'
-        ordering = ['-created_at']
+        ordering = ['-published_at', '-created_at']
 
     def __str__(self):
         return self.title

@@ -1,11 +1,11 @@
 {% extends 'core/base.html' %}
-{% load static seo %}
+{% load static seo images %}
 
 {% block head %}
-{% include 'core/seo.html' with title="Hyttetomter på Vaset i Valdres – sol og utsikt | Brakastølen" description="Hyttetomter på Brakastølen, Vaset i Valdres. 900–1050 moh., utsikt mot Jotunheimen og sol fra morgen til kveld. Tomter fra 900 000 kr, uten byggeklausul." %}
+{% include 'core/seo.html' with title="Hyttetomter på Vaset i Valdres – sol og utsikt | Brakastølen" description="Hyttetomter til salgs på Brakastølen, Vaset: 900–1050 moh., utsikt mot Jotunheimen og sol fra morgen til kveld. Fra 900 000 kr, ingen byggeklausul." %}
 {% endblock %}
 
-{% block schema %}{% schema_home %}{% endblock %}
+{% block schema %}{% schema_home faq %}{% endblock %}
 
 {% block content %}
 <link rel="stylesheet" href="{% static 'scss/store/home.css' %}">
@@ -17,14 +17,14 @@
 {% endcomment %}
 <section class="hero" data-slideshow>
   <div class="hero-photo">
-    {% for url in hero_images %}
-    <img src="{{ url }}" alt="{% cycle 'Flyfoto over Brakastølen og Vaset i Valdres' 'Leve-hytte i vinterlandskap med skiløpere' 'Stue med store vinduer og fjellutsikt i Tinde-hytte' %}"
-         class="slide{% if forloop.first %} is-active{% endif %}" {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %}>
+    {% for photo in hero_images %}
+    {% cycle 'Flyfoto over Brakastølen og Vaset i Valdres' 'Leve-hytte i vinterlandskap med skiløpere' 'Stue med store vinduer og fjellutsikt i Tinde-hytte' as hero_alt silent %}
+    {% responsive_img photo alt=hero_alt sizes='100vw' version=True class=forloop.first|yesno:'slide is-active,slide' fetchpriority=forloop.first|yesno:'high,' loading=forloop.first|yesno:',lazy' %}
     {% endfor %}
   </div>
 
   <div class="hero-text">
-    <h1><span class="hero-line">Stort utvalg</span> <span class="hero-line">av fantastiske tomter.</span></h1>
+    <h1><span class="hero-line">Stort utvalg av hyttetomter</span> <span class="hero-line">på Vaset i Valdres.</span></h1>
     <p class="place">Brakastølen, Vaset · Valdres</p>
     <span class="hero-rule" aria-hidden="true"></span>
     <p class="lead">Storslått natur. Egen hyttedrøm.<br>Noen steder føles bare riktige.</p>
@@ -50,7 +50,7 @@ lies on the photo itself, on a see-through dark wash (client, 26.10.2026) {% end
     </div>
 
     <figure class="intro-photo" data-reveal>
-      <img src="{% static 'images/projects/leve-hytte-utsikt-til-syndin.jpg' %}" alt="Utsikt fra hyttevinduet mot Syndin og fjellene rundt Vaset" loading="lazy">
+      {% responsive_img 'images/projects/leve-hytte-utsikt-til-syndin.jpg' alt='Utsikt fra hyttevinduet mot Syndin og fjellene rundt Vaset' sizes='(min-width: 1140px) 50vw, 100vw' loading='lazy' %}
       <figcaption class="intro-quote">Her er det åpent og vilt landskap med flott utsyn mot den ville Jotunheimen.</figcaption>
     </figure>
   </div>
@@ -63,9 +63,28 @@ lies on the photo itself, on a see-through dark wash (client, 26.10.2026) {% end
   </dl>
 </section>
 
+{% comment %} The plots in words – what search engines and AI assistants read when someone looks for
+a cabin plot at Vaset (owner, 04.12.2026). Facts only from the old site and the client. {% endcomment %}
+<section class="home-plots section" aria-labelledby="home-plots-title">
+  <div class="content split">
+    <div class="split-head">
+      <h2 id="home-plots-title">Hyttetomter til salgs på Vaset</h2>
+      <span class="copper-rule" aria-hidden="true"></span>
+    </div>
+    <div class="prose large">
+      <p>Brakastølen er et hyttefelt på Vaset i {{ business.municipality }} kommune, {{ business.distances.Fagernes }} nordvest for Fagernes. Grunneier og utbygger {{ business.company }} selger hyttetomtene selv – i mindre hyttegrender, {{ business.altitude }}</p>
+      <p>Alle tomtene har spektakulær utsikt i 180 grader og sol fra morgen til kveld. Det er ingen byggeklausul. Du kan bygge med egne tegninger, eller velge en nøkkelferdig hytte fra Tinde Hytter, Leve Hytter eller en av de andre leverandørene – så tar vi oss av hele byggeprosessen frem til hytta står ferdig.</p>
+      <p>Tomtene har pris fra {{ business.price_from_display }} pluss omkostninger. I tomtekartet ser du hver tomt med størrelse, pris og høyde over havet, og om den er ledig, reservert eller solgt. Under kartet finner du omkostningene, reguleringsplanen og tomtene som ligger ute på FINN.</p>
+      <p>Kjøpet er enkelt: Du får prospekt med pris, og vi viser deg rundt på Brakastølen, så du ser utsikten og solforholdene selv. Oppgjøret gjøres av EIE Fjellmegleren Fagernes, og finansiering kan ordnes med SpareBank 1 Hallingdal Valdres.</p>
+      <p>Om vinteren har Vaset ca. 120 km preparerte langrennsløyper og skiheiser med 9 nedfarter. Om sommeren er området et eldorado for sykling, med merkede sykkelløyper fra Gomobu.</p>
+      <p><a href="{% url 'tomter' %}">Se alle ledige hyttetomter på Brakastølen</a>, eller <a href="{% url 'kontakt' %}">ta kontakt</a> for prospekt og en personlig visning.</p>
+    </div>
+  </div>
+</section>
+
 <section class="feature cabins-feature">
   <div class="cabins-photo" data-reveal>
-    <img src="{% static 'images/projects/tinde-vaset-4030.jpg' %}" alt="Soverom med fjellutsikt i Tinde-hytte på Vaset" loading="lazy">
+    {% responsive_img 'images/projects/tinde-vaset-4030.jpg' alt='Soverom med fjellutsikt i Tinde-hytte på Vaset' sizes='100vw' loading='lazy' %}
   </div>
   <div class="cabins-card">
     <h2>Hytter skreddersydd for din familie</h2>
@@ -84,10 +103,10 @@ lies on the photo itself, on a see-through dark wash (client, 26.10.2026) {% end
     <p class="suppliers-lead">På tomtene i Brakastølen kan du velge blant flere norske kvalitetsleverandører av hytter – eller bygge med egne tegninger sammen med en lokal byggmester.</p>
 
     <ul class="supplier-cards">
-      {% for name, tagline, text, url, photo, anchor in featured_suppliers %}
+      {% for name, tagline, text, url, photo, anchor, photo_alt in featured_suppliers %}
       <li class="supplier-card">
         <a href="{% url 'hytter' %}#{{ anchor }}" class="supplier-photo" tabindex="-1" aria-hidden="true" data-reveal>
-          <img src="{% static photo %}" alt="" loading="lazy">
+          {% responsive_img photo alt=photo_alt sizes='(min-width: 1140px) 42vw, 100vw' loading='lazy' %}
         </a>
         <p class="supplier-kicker">Hytteleverandør</p>
         <h3><a href="{% url 'hytter' %}#{{ anchor }}">{{ name }}</a></h3>
@@ -100,10 +119,10 @@ lies on the photo itself, on a see-through dark wash (client, 26.10.2026) {% end
 
     <h3 class="suppliers-more-title">Også med på Brakastølen</h3>
     <ul class="supplier-grid">
-      {% for name, kind, text, url, photo in suppliers %}
+      {% for name, kind, text, url, photo, photo_alt in suppliers %}
       <li>
         <a href="{{ url }}" class="supplier-tile" target="_blank" rel="noopener">
-          <span class="tile-photo"><img src="{% static photo %}" alt="" loading="lazy" width="600" height="400"></span>
+          <span class="tile-photo">{% responsive_img photo alt=photo_alt sizes='(min-width: 1140px) 28vw, 70vw' loading='lazy' %}</span>
           <span class="tile-kicker">{{ kind }}</span>
           <span class="tile-name">{{ name }}</span>
           <span class="tile-text">{{ text }}</span>
@@ -131,13 +150,13 @@ with the text lying on each photo (client, 26.10.2026). The slides are in core/v
     {% for activity in activities %}
     <li class="activity-slide">
       <a href="{% url 'aktiviteter' %}#{{ activity.anchor }}" class="activity-card">
-        <img src="{% static activity.photo %}" alt="{{ activity.alt }}" loading="lazy">
-        <span class="activity-body">
+        {% responsive_img activity.photo alt=activity.alt sizes='80vw' loading='lazy' %}
+        <div class="activity-body">
           <span class="activity-fact{% if activity.fact_is_word %} is-word{% endif %}"><strong>{{ activity.fact }}</strong> {{ activity.fact_label }}</span>
           <span class="season">{{ activity.season }}</span>
           <h3>{{ activity.title }}</h3>
           <span class="activity-text">{{ activity.text }}</span>
-        </span>
+        </div>
       </a>
     </li>
     {% endfor %}
@@ -167,7 +186,7 @@ with the text lying on each photo (client, 26.10.2026). The slides are in core/v
       {% for post in latest_posts %}
       <li>
         <a href="{{ post.get_absolute_url }}">
-          <time datetime="{{ post.created_at|date:'Y-m-d' }}">{{ post.created_at|date:'j. F Y' }}</time>
+          <time datetime="{{ post.published_at|date:'Y-m-d' }}">{{ post.published_at|date:'j. F Y' }}</time>
           <h3>{{ post.title }}</h3>
           <p>{{ post.excerpt }}</p>
         </a>

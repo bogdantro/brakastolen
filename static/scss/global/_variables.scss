@@ -26,7 +26,7 @@ $borderOnDark: rgba(245, 248, 249, 0.24);
 // Fonts – matched to the design reference
 $fontDisplay: 'DM Serif Display', Georgia, 'Times New Roman', serif;  // headings, price
 $fontBody: 'Newsreader', Georgia, serif;                             // nav, body text, labels
-$fontScript: 'La Belle Aurore', cursive;                             // "Mer enn et sted." – used once
+$fontScript: 'La Belle Aurore', cursive;                             // not used, so not loaded – add it to the font URL in base.html first
 $fontUi: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;  // dashboard
 
 // Breakpoints (two blocks per file: mobile/tablet and desktop)
@@ -46,7 +46,7 @@ $designWidth: 1672;
 // so plots, roads and ground are easy to tell apart.
 $availableFill: #003C2A;  // free: deep forest green, white number
 $availableHover: #00291D;
-$reserved: #D9771A;       // reserved: orange, white number
+$reserved: #A85A10;       // reserved: burnt orange – dark enough for a white number (5.1:1, WCAG AA)
 $reservedText: #8F4A0C;   // reserved as text on light backgrounds
 $soldFill: #B3302C;       // sold: clear red
 $soldText: #8A2421;       // sold as text on light backgrounds

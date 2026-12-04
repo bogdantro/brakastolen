@@ -1,16 +1,16 @@
 {% extends 'core/base.html' %}
-{% load static seo %}
+{% load static seo images %}
 
 {% block head %}
-{% include 'core/seo.html' with title="Aktiviteter på Vaset – alpint, langrenn og sykkel | Brakastølen" description="Alpint med 9 nedfarter, ca. 120 km preparerte langrennsløyper og et eldorado for sykling. Opplev Vaset i Valdres sommer og vinter." %}
+{% include 'core/seo.html' with title="Alpint, langrenn og sykkel på Vaset i Valdres | Brakastølen" description="Alpint med 9 nedfarter, ca. 120 km preparerte langrennsløyper og et eldorado for sykling. Opplev Vaset i Valdres sommer og vinter." %}
 {% endblock %}
 
-{% block schema %}{% schema_breadcrumbs "Aktiviteter" "/aktiviteter/" %}{% endblock %}
+{% block schema %}{% schema_page "Aktiviteter" "Aktiviteter på Vaset i Valdres" "Alpint med 9 nedfarter, ca. 120 km langrennsløyper og merkede sykkelløyper – aktiviteter sommer og vinter på Vaset." %}{% endblock %}
 
 {% block content %}
 <link rel="stylesheet" href="{% static 'scss/store/aktiviteter.css' %}">
 
-{% include 'core/page-header.html' with title="Aktiviteter" lead="Alpint, langrenn og sykkel – rett utenfor hytteveggen, sommer som vinter." image="images/misc/langrenn-vaset.jpg" image_alt="Preparerte langrennsløyper over snaufjellet ved Vaset" %}
+{% include 'core/page-header.html' with title="Aktiviteter" lead="Alpint, langrenn og sykkel – rett utenfor hytteveggen, sommer som vinter." image="images/misc/langrenn-vaset.jpg" image_alt="Preparerte langrennsløyper over snaufjellet ved Vaset" crumb="Aktiviteter" %}
 
 <section class="activities-intro section" aria-labelledby="activities-intro-title">
   <div class="content split">
@@ -36,7 +36,7 @@
 <section class="activity" id="alpint" aria-labelledby="alpint-title">
   <div class="content activity-grid">
     <figure class="activity-photo" data-reveal>
-      <img src="{% static 'images/misc/kiting-pa-vaset.jpg' %}" alt="Snøkiting på fjellet ved Vaset" loading="lazy">
+      {% responsive_img 'images/misc/kiting-pa-vaset.jpg' alt='Snøkiting på fjellet ved Vaset' sizes='(min-width: 1140px) 45vw, 100vw' loading='lazy' %}
       <figcaption class="photo-fact"><strong>9</strong> nedfarter</figcaption>
     </figure>
     <div class="activity-text">
@@ -56,7 +56,7 @@
 <section class="activity is-flipped" id="langrenn" aria-labelledby="langrenn-title">
   <div class="content activity-grid">
     <figure class="activity-photo" data-reveal>
-      <img src="{% static 'images/misc/langrenn-vaset.jpg' %}" alt="Preparerte langrennsløyper på snaufjellet ved Vaset" loading="lazy">
+      {% responsive_img 'images/misc/langrenn-vaset.jpg' alt='Preparerte langrennsløyper på snaufjellet ved Vaset' sizes='(min-width: 1140px) 45vw, 100vw' loading='lazy' %}
       <figcaption class="photo-fact"><strong>120 km</strong> løyper</figcaption>
     </figure>
     <div class="activity-text">
@@ -78,7 +78,7 @@
 <section class="activity" id="sykkel" aria-labelledby="sykkel-title">
   <div class="content activity-grid">
     <figure class="activity-photo" data-reveal>
-      <img src="{% static 'images/projects/tinde-hytte-04-12031241.jpg' %}" alt="Hytte med torvtak i sommerfjellet ved Vaset" loading="lazy">
+      {% responsive_img 'images/projects/tinde-hytte-04-12031241.jpg' alt='Hytte med torvtak i sommerfjellet ved Vaset' sizes='(min-width: 1140px) 45vw, 100vw' loading='lazy' %}
       <figcaption class="photo-fact is-word"><strong>Mjølkevegen</strong> nasjonal sykkelrute</figcaption>
     </figure>
     <div class="activity-text">

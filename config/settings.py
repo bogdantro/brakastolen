@@ -18,6 +18,8 @@ Check the live configuration with:  python manage.py check --deploy
 
 import os
 import secrets
+import sys
+import tempfile
 from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
@@ -237,8 +239,10 @@ HTTPS = env_bool('HTTPS', not DEBUG)
 
 # Most hosts (nginx, Caddy, Render, Railway, cPanel ...) handle HTTPS in front of
 # Django and tell it with X-Forwarded-Proto. Set BEHIND_PROXY=False if Django
-# faces the internet directly.
-if env_bool('BEHIND_PROXY', True):
+# faces the internet directly. Also decides where the visitor's IP address is read
+# from (apps/core/ip.py): the last X-Forwarded-For entry behind a proxy, else the connection.
+BEHIND_PROXY = env_bool('BEHIND_PROXY', True)
+if BEHIND_PROXY:
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 SECURE_SSL_REDIRECT = HTTPS
@@ -271,6 +275,9 @@ if HTTPS:
     CSRF_COOKIE_NAME = '__Host-csrftoken'
 
 SESSION_COOKIE_AGE = env_int('SESSION_COOKIE_AGE', 60 * 60 * 24)  # 1 day
+# Sliding expiry: the day counts from the last click, not from login, so staff
+# aren't logged out mid-edit (and lose their text) while actively working.
+SESSION_SAVE_EVERY_REQUEST = True
 
 # Content-Security-Policy: the only places scripts, styles, fonts and images may come from.
 # Add a domain here if you embed something new (e.g. a map or video player).
@@ -351,15 +358,27 @@ EMAIL_BACKEND = 'django.core.mail.backends.dummy.EmailBackend'
 
 
 # ------------------------------------------------------------------
-# Cache (used for llms-full.txt and the contact form rate limit). One process = local memory.
+# Cache. 'default' (llms-full.txt) lives in each process's memory. 'ratelimit' (the contact
+# form's inquiries-per-address count) is files on disk, so all gunicorn workers share one count.
 # ------------------------------------------------------------------
 
 CACHES = {
     'default': {
         'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
         'LOCATION': 'brakastolen',
-    }
+    },
+    'ratelimit': {
+        'BACKEND': 'django.core.cache.backends.filebased.FileBasedCache',
+        'LOCATION': env('RATE_LIMIT_CACHE_DIR', os.path.join(tempfile.gettempdir(), 'brakastolen-ratelimit')),
+    },
 }
+
+# `manage.py test` must never reach the client's real Zapier hook (the local .env may hold
+# the live one – a test inquiry would land in their inbox), and parallel test runs must not
+# share – and lock – the rate-limit files on disk.
+if len(sys.argv) > 1 and sys.argv[1] == 'test':
+    ZAPIER_WEBHOOK_URL = ''
+    CACHES['ratelimit'] = {'BACKEND': 'django.core.cache.backends.locmem.LocMemCache', 'LOCATION': 'ratelimit-tests'}
 
 
 # ------------------------------------------------------------------

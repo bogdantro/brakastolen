@@ -12,6 +12,11 @@
   <meta name="geo.position" content="{{ business.latitude|unlocalize }};{{ business.longitude|unlocalize }}">
   <meta name="ICBM" content="{{ business.latitude|unlocalize }}, {{ business.longitude|unlocalize }}">
 
+  <!-- Photo reveal: a tiny script that must run before the first paint (no defer), so photos
+       already on screen are hidden before they show and never flash. Placed before the
+       stylesheets so it doesn't wait for them to download. -->
+  <script src="{% static 'js/reveal.js' %}"></script>
+
   {% if ga_id %}
   <!-- Google Consent Mode v2: everything is denied until the visitor accepts in the cookie banner -->
   <script>
@@ -37,12 +42,13 @@
   {% include 'core/favicons.html' %}
 
   <!-- Fonts: loaded without blocking the first paint; noscript covers browsers without JS.
-       Matched to the design reference: DM Serif Display, Newsreader, La Belle Aurore. -->
+       Matched to the design reference: DM Serif Display and Newsreader (La Belle Aurore is not
+       used anywhere, so it is not loaded). -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=La+Belle+Aurore&display=swap">
-  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=La+Belle+Aurore&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-  <noscript><link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=La+Belle+Aurore&display=swap" rel="stylesheet"></noscript>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap" rel="stylesheet"></noscript>
 
   <link rel="stylesheet" href="{% static 'scss/global/global.css' %}">
   <link rel="stylesheet" href="{% static 'scss/store/base.css' %}">
@@ -74,7 +80,6 @@
   {% include 'core/cookie-banner.html' %}
 
   <script src="{% static 'js/nav.js' %}" defer></script>
-  <script src="{% static 'js/reveal.js' %}" defer></script>
   <script src="{% static 'js/confetti.js' %}" defer></script>
   {% block scripts %}{% endblock %}
 </body>

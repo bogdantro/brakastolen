@@ -1,0 +1,24 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% comment %}
+    Shown by views.csrf_failure when a form outside the contact page and the dashboard was sent
+    from a page that had been open too long. Parameter: back_url – the page to try again on.
+{% endcomment %}
+
+{% block head %}
+{% include 'core/seo.html' with title="Siden var utløpt | Brakastølen" description="Siden hadde ligget åpen en stund. Last inn siden på nytt og prøv igjen, eller ta kontakt med oss." noindex=True %}
+{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'scss/store/error.css' %}">
+
+{% include 'core/page-header.html' with title="Siden var utløpt" lead="Siden hadde ligget åpen en stund, så vi måtte fornye den av sikkerhetshensyn. Ingenting ble sendt." %}
+
+<section class="section error-page">
+  <div class="content">
+    <p><a href="{{ back_url }}">Last inn siden på nytt og prøv igjen</a></p>
+    {% include 'core/error-links.html' %}
+  </div>
+</section>
+{% endblock %}

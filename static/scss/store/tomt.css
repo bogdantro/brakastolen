@@ -1,0 +1,602 @@
+.plot-page {
+  background: #E6ECEF;
+}
+.plot-page .plot-grid {
+  display: grid;
+  gap: 24px;
+}
+.plot-page .plot-info {
+  background: #FBFCFD;
+  border: 1px solid rgba(17, 26, 29, 0.16);
+  padding: 26px 24px 28px;
+}
+.plot-page .plot-info .card-sun {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 50px;
+  margin-top: 10px;
+  padding: 0 16px;
+  font: inherit;
+  cursor: pointer;
+  background: #DCEBF0;
+  border: 1px solid #A9C8D3;
+  border-radius: 2px;
+  color: #002223;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.2s ease;
+}
+.plot-page .plot-info .card-sun svg {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  fill: none;
+  stroke: #C8901E;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+.plot-page .plot-info .card-sun circle {
+  fill: #F2B632;
+  stroke: #C8901E;
+}
+.plot-page .plot-info .card-sun::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-right: 1.6px solid #2C6278;
+  border-bottom: 1.6px solid #2C6278;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 0.2s ease;
+}
+.plot-page .plot-info .card-sun[aria-expanded=true]::after {
+  transform: translateY(2px) rotate(-135deg);
+}
+.plot-page .plot-info .card-sun:hover {
+  background: #C9E0E8;
+}
+.plot-page .plot-info .sun-panel {
+  container-type: inline-size;
+  margin-top: 10px;
+  padding: 14px 14px 12px;
+  background: #F2F7F9;
+  border: 1px solid #A9C8D3;
+  border-top: 0;
+  font-size: 14px;
+  color: #4B5A61;
+}
+.plot-page .plot-info .sun-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.plot-page .plot-info .sun-chart .sun-horizon {
+  stroke: #0B1619;
+  stroke-width: 1;
+}
+.plot-page .plot-info .sun-chart .sun-tick {
+  stroke: #0B1619;
+  stroke-width: 1;
+}
+.plot-page .plot-info .sun-chart .sun-compass {
+  font-family: "Newsreader", Georgia, serif;
+  font-size: 11px;
+  text-anchor: middle;
+  fill: #4B5A61;
+}
+.plot-page .plot-info .sun-chart .sun-path {
+  fill: none;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.plot-page .plot-info .sun-path.is-summer {
+  stroke: #E39A12;
+}
+.plot-page .plot-info .sun-path.is-equinox {
+  stroke: #4E9A6B;
+}
+.plot-page .plot-info .sun-path.is-winter {
+  stroke: #3F7FB5;
+}
+.plot-page .plot-info .sun-path.is-today {
+  stroke: #002223;
+  stroke-dasharray: 5 4;
+}
+.plot-page .plot-info .sun-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 8px 0 10px;
+  font-size: 13px;
+}
+.plot-page .plot-info .sun-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.plot-page .plot-info .sun-key i {
+  display: block;
+  width: 16px;
+  height: 3px;
+  border-radius: 2px;
+}
+.plot-page .plot-info .sun-key.is-summer i {
+  background: #E39A12;
+}
+.plot-page .plot-info .sun-key.is-equinox i {
+  background: #4E9A6B;
+}
+.plot-page .plot-info .sun-key.is-winter i {
+  background: #3F7FB5;
+}
+.plot-page .plot-info .sun-key.is-today i {
+  background: repeating-linear-gradient(90deg, #002223 0 5px, transparent 5px 8px);
+}
+.plot-page .plot-info .sun-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.plot-page .plot-info .sun-table th, .plot-page .plot-info .sun-table td {
+  padding: 6px 2px;
+  border-top: 1px solid rgba(17, 26, 29, 0.16);
+  text-align: right;
+  white-space: nowrap;
+}
+.plot-page .plot-info .sun-table tr:first-child th {
+  border-top: 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: #4B5A61;
+}
+.plot-page .plot-info .sun-table th:first-child {
+  text-align: left;
+  font-weight: 500;
+  color: #0B1619;
+}
+.plot-page .plot-info .sun-table tr[class] th:first-child::before {
+  content: "";
+  display: inline-block;
+  width: 4px;
+  height: 12px;
+  margin-right: 7px;
+  border-radius: 1px;
+  vertical-align: -1px;
+}
+.plot-page .plot-info .sun-table tr.is-summer th:first-child::before {
+  background: #E39A12;
+}
+.plot-page .plot-info .sun-table tr.is-equinox th:first-child::before {
+  background: #4E9A6B;
+}
+.plot-page .plot-info .sun-table tr.is-winter th:first-child::before {
+  background: #3F7FB5;
+}
+.plot-page .plot-info .sun-table tr.is-today th:first-child::before {
+  background: #002223;
+}
+.plot-page .plot-info .sun-table td {
+  color: #0B1619;
+}
+@container (max-width: 240px) {
+  .plot-page .plot-info .sun-table {
+    font-size: 12.5px;
+  }
+  .plot-page .plot-info .sun-table tr[class] th:first-child::before {
+    display: none;
+  }
+}
+.plot-page .plot-info .sun-note {
+  margin: 10px 0 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.plot-page .plot-info .sun-more {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 13px;
+  color: #002223;
+  text-decoration: underline;
+  text-decoration-color: #9CC3D0;
+  text-underline-offset: 3px;
+}
+.plot-page .plot-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+.plot-page .plot-status .dot {
+  width: 12px;
+  height: 12px;
+}
+.plot-page .plot-status.status-available {
+  color: #2C6278;
+}
+.plot-page .plot-status.status-available .dot {
+  background: #003C2A;
+}
+.plot-page .plot-status.status-reserved {
+  color: #8F4A0C;
+}
+.plot-page .plot-status.status-reserved .dot {
+  background: #A85A10;
+}
+.plot-page .plot-status.status-sold {
+  color: #8A2421;
+}
+.plot-page .plot-status.status-sold .dot {
+  background: #B3302C;
+}
+.plot-page .plot-price {
+  margin: 14px 0 0;
+  font-family: "DM Serif Display", Georgia, "Times New Roman", serif;
+  font-size: 38px;
+  line-height: 1.05;
+  color: #002223;
+}
+.plot-page .plot-price small {
+  font-family: "Newsreader", Georgia, serif;
+  font-size: 16px;
+  color: #4B5A61;
+  white-space: nowrap;
+}
+.plot-page .plot-price a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: #9CC3D0;
+  text-underline-offset: 3px;
+}
+.plot-page .plot-facts {
+  display: grid;
+  margin: 22px 0 0;
+  border-top: 1px solid rgba(17, 26, 29, 0.16);
+}
+.plot-page .plot-facts div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  padding: 11px 0;
+  border-bottom: 1px solid rgba(17, 26, 29, 0.16);
+}
+.plot-page .plot-facts dt {
+  font-size: 15px;
+  color: #4B5A61;
+}
+.plot-page .plot-facts dd {
+  margin: 0;
+  text-align: right;
+  font-size: 17px;
+  color: #0B1619;
+}
+.plot-page .plot-note {
+  margin: 14px 0 0;
+  color: #2C6278;
+}
+.plot-page .plot-actions {
+  margin-top: 24px;
+}
+.plot-page .plot-actions .button {
+  width: 100%;
+  justify-content: center;
+}
+.plot-page .plot-gone {
+  margin: 0;
+  color: #0B1619;
+}
+.plot-page .plot-gone a {
+  color: #002223;
+}
+.plot-page .plot-call {
+  margin: 14px 0 0;
+  font-size: 15px;
+  color: #4B5A61;
+}
+.plot-page .plot-call a {
+  color: #002223;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.plot-page .card-sun {
+  margin-top: 22px;
+}
+.plot-page .card-link {
+  display: inline-block;
+  margin-top: 18px;
+  font-size: 15px;
+  color: #002223;
+  text-decoration: underline;
+  text-decoration-color: #9CC3D0;
+  text-underline-offset: 4px;
+}
+.plot-page .card-link::after {
+  content: "";
+  display: inline-block;
+  flex: none;
+  width: 0.8em;
+  height: 0.8em;
+  vertical-align: -0.05em;
+  background-color: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6.5 17.5L17 7M9 6.5h8.5V15' fill='none' stroke='%23000' stroke-width='1.8'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6.5 17.5L17 7M9 6.5h8.5V15' fill='none' stroke='%23000' stroke-width='1.8'/%3E%3C/svg%3E") center/contain no-repeat;
+  margin-left: 0.3em;
+  color: #2C6278;
+}
+.plot-page .plot-map {
+  margin: 0;
+}
+.plot-page .plot-map figcaption {
+  margin-top: 10px;
+  font-size: 15px;
+  color: #4B5A61;
+}
+.plot-page .plot-map figcaption a {
+  color: #002223;
+}
+.plot-page .plot-map-frame {
+  border: 1px solid rgba(17, 26, 29, 0.16);
+  background: #6C8A60;
+  line-height: 0;
+}
+.plot-page .plot-map-frame svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.plot-page .plot {
+  cursor: pointer;
+  outline: none;
+}
+.plot-page .plot .parcel {
+  stroke: #fff;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  transition: fill 0.12s ease, opacity 0.12s ease;
+}
+.plot-page .plot .parcel-number {
+  font-family: "Newsreader", Georgia, serif;
+  font-size: 13px;
+  font-weight: 600;
+  text-anchor: middle;
+  dominant-baseline: middle;
+  fill: #fff;
+  pointer-events: none;
+}
+.plot-page .plot.status-available .parcel {
+  fill: #003C2A;
+}
+.plot-page .plot.status-available:hover .parcel, .plot-page .plot.status-available:focus-visible .parcel {
+  fill: #00291D;
+}
+.plot-page .plot.status-reserved .parcel {
+  fill: #A85A10;
+}
+.plot-page .plot.status-sold .parcel {
+  fill: #B3302C;
+}
+.plot-page .plot.status-sold .parcel-number {
+  fill: #fff;
+}
+.plot-page .plot:focus-visible .parcel {
+  stroke: #9CC3D0;
+  stroke-width: 3;
+}
+.plot-page .plot.is-selected .parcel {
+  fill: #001129;
+  stroke: #fff;
+  stroke-width: 3.5;
+}
+.plot-page .plot.is-selected .parcel-number {
+  fill: #fff;
+}
+.plot-page .plot.is-filtered {
+  opacity: 0.25;
+}
+.plot-page .plot.status-sold.is-filtered {
+  opacity: 0.9;
+}
+
+.plot-field {
+  background: #E6ECEF;
+}
+.plot-field .field-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+}
+.plot-field .info-block {
+  padding: 26px 24px 28px;
+  background: #FBFCFD;
+  border: 1px solid rgba(17, 26, 29, 0.16);
+  scroll-margin-top: 90px;
+}
+.plot-field .info-block h2 {
+  margin: 0;
+  font-family: "DM Serif Display", Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  font-size: 28px;
+  color: #0B1619;
+}
+.plot-field .info-block h2 span {
+  color: #2C6278;
+}
+.plot-field .info-block a {
+  color: #002223;
+}
+.plot-field .info-lead {
+  margin: 6px 0 18px;
+  color: #4B5A61;
+}
+.plot-field .cost-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.plot-field .cost-table th, .plot-field .cost-table td {
+  padding: 9px 0;
+  border-bottom: 1px solid rgba(17, 26, 29, 0.16);
+  font-weight: 400;
+  text-align: left;
+  vertical-align: baseline;
+}
+.plot-field .cost-table td {
+  text-align: right;
+  padding-left: 16px;
+}
+.plot-field .cost-table tr:not(.cost-total):not(.cost-extra) th {
+  padding-left: 16px;
+  color: #4B5A61;
+}
+.plot-field .cost-table .cost-total th, .plot-field .cost-table .cost-total td {
+  font-weight: 600;
+  color: #0B1619;
+  border-bottom-color: #0B1619;
+}
+.plot-field .cost-table .cost-extra th, .plot-field .cost-table .cost-extra td {
+  padding-top: 14px;
+  border-bottom: 0;
+  color: #0B1619;
+}
+.plot-field .doc-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.plot-field .doc-list a {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  font-size: 17px;
+  text-decoration: underline;
+  text-decoration-color: #9CC3D0;
+  text-underline-offset: 4px;
+}
+.plot-field .doc-kind {
+  padding: 1px 7px;
+  border: 1px solid rgba(17, 26, 29, 0.16);
+  font-size: 12px;
+  color: #4B5A61;
+  text-decoration: none;
+}
+
+.plot-pager {
+  background: #E6ECEF;
+}
+.plot-pager .content {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+  border-top: 1px solid rgba(17, 26, 29, 0.16);
+}
+.plot-pager a {
+  color: #002223;
+  text-decoration: none;
+  font-family: "DM Serif Display", Georgia, "Times New Roman", serif;
+  font-size: 22px;
+}
+.plot-pager a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.plot-pager .pager-label {
+  display: block;
+  font-family: "Newsreader", Georgia, serif;
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #4B5A61;
+}
+.plot-pager .pager-next {
+  text-align: right;
+}
+.plot-pager .pager-all {
+  font-family: "Newsreader", Georgia, serif;
+  font-size: 16px;
+  text-decoration: underline;
+  text-decoration-color: #9CC3D0;
+  text-underline-offset: 4px;
+}
+
+@media (max-width: 1139px) {
+  .plot-page {
+    padding: 40px 0 18px;
+  }
+  .plot-page .plot-info {
+    padding: 22px 20px 24px;
+  }
+  .plot-page .plot-price {
+    font-size: 32px;
+  }
+  .plot-page .plot-map {
+    order: -1;
+  }
+  .plot-field {
+    padding: 18px 0 48px;
+  }
+  .plot-field .info-block {
+    padding: 22px 18px 24px;
+  }
+  .plot-pager .content {
+    padding-top: 28px;
+    padding-bottom: 56px;
+    gap: 10px;
+  }
+  .plot-pager .content a {
+    font-size: 19px;
+  }
+  .plot-pager .content .pager-all {
+    font-size: 15px;
+  }
+}
+@media (min-width: 700px) and (max-width: 1139px) {
+  .plot-page .plot-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .plot-page .plot-map {
+    order: 0;
+  }
+  .plot-field .field-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+@media only screen and (min-width: 1140px) {
+  .plot-page {
+    padding: calc(var(--u) * 90) 0 calc(var(--u) * 30);
+  }
+  .plot-page .plot-grid {
+    grid-template-columns: minmax(340px, 5fr) minmax(0, 6fr);
+    align-items: start;
+    gap: calc(var(--u) * 48);
+  }
+  .plot-page .plot-info {
+    padding: 32px 32px 34px;
+  }
+  .plot-field {
+    padding: calc(var(--u) * 30) 0 calc(var(--u) * 90);
+  }
+  .plot-field .field-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .plot-pager .content {
+    padding-top: 36px;
+    padding-bottom: calc(var(--u) * 110);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .plot-page .plot .parcel {
+    transition: none;
+  }
+}
+
+/*# sourceMappingURL=tomt.css.map */

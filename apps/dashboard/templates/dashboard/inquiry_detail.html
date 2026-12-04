@@ -18,8 +18,8 @@
       <h2>Beskjed</h2>
       <p class="pre message-text">{{ inquiry.message|default:'(ingen beskjed)' }}</p>
       <dl class="facts">
-        <div><dt>E-post</dt><dd><a href="mailto:{{ inquiry.email }}">{{ inquiry.email }}</a></dd></div>
-        <div><dt>Telefon</dt><dd>{% if inquiry.phone %}<a href="tel:{{ phone_clean }}">{{ inquiry.phone }}</a>{% else %}Ikke oppgitt{% endif %}</dd></div>
+        <div><dt>E-post</dt><dd><a href="{{ mailto_plain }}">{{ inquiry.email }}</a></dd></div>
+        <div><dt>Telefon</dt><dd>{% if phone_clean %}<a href="tel:{{ phone_clean }}">{{ inquiry.phone }}</a>{% else %}{{ inquiry.phone|default:'Ikke oppgitt' }}{% endif %}</dd></div>
         <div><dt>Personvern</dt><dd>{{ inquiry.consent|yesno:'Godtatt,Ikke godtatt' }}</dd></div>
       </dl>
       <ul class="action-row">

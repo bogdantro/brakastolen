@@ -1,9 +1,26 @@
 import re
+import unicodedata
 
 from django import forms
+from django.core.validators import MaxLengthValidator
 
 from .models import Inquiry, Plot
 from .spam import make_form_token, spam_reason
+
+# Room for a long, detailed question; a wall of pasted text beyond this is almost always spam.
+# The textarea has the same maxlength, so a real visitor can't type past it.
+MESSAGE_MAX_LENGTH = 5000
+
+
+class ForgivingPlotField(forms.ModelChoiceField):
+    """A plot deleted while the visitor had the page open becomes None instead of an error.
+    The plot is a hidden field, so the error would read «Noe må rettes» with nothing to fix."""
+
+    def to_python(self, value):
+        try:
+            return super().to_python(value)
+        except forms.ValidationError:
+            return None
 
 
 class InquiryForm(forms.ModelForm):
@@ -28,10 +45,11 @@ class InquiryForm(forms.ModelForm):
             # Filled in by the plot picker on the homepage; empty on the normal contact page
             'plot': forms.HiddenInput,
             'message': forms.Textarea(attrs={
-                'class': 'input', 'rows': 5,
+                'class': 'input', 'rows': 5, 'maxlength': MESSAGE_MAX_LENGTH,
                 'placeholder': 'F.eks. Vi er interessert i en tomt med utsikt og vil gjerne komme på visning i juni.',
             }),
         }
+        field_classes = {'plot': ForgivingPlotField}
         error_messages = {
             'name': {'required': 'Skriv inn navnet ditt.'},
             'email': {'required': 'Skriv inn e-postadressen din.', 'invalid': 'Skriv inn en gyldig e-postadresse.'},
@@ -44,8 +62,32 @@ class InquiryForm(forms.ModelForm):
         self.fields['plot'].queryset = Plot.objects.public()
         self.fields['plot'].required = False
         self.fields['consent'].error_messages['required'] = 'Du må godta personvernerklæringen for å sende skjemaet.'
-        # A bound form shown again with errors keeps the posted token
-        self.initial['form_ts'] = make_form_token()
+        self.fields['message'].validators.append(MaxLengthValidator(
+            MESSAGE_MAX_LENGTH, message='Beskjeden kan være på høyst %(limit_value)d tegn (nå er den %(show_value)d).'))
+        # A bound form shown again with errors keeps the posted token. So does the form given back
+        # after a CSRF failure (views.csrf_failure): a fresh token there would make a quick
+        # second «Send» look «too fast», and hide a real customer as spam.
+        self.initial.setdefault('form_ts', make_form_token())
+
+    def clean_name(self):
+        # Invisible format characters (zero-width space and the like) are dropped, and every run of
+        # whitespace – line breaks included – becomes one space, so the name is safe in an e-mail subject
+        name = ''.join(ch for ch in self.cleaned_data['name'] if unicodedata.category(ch) != 'Cf')
+        name = ' '.join(name.split())
+        if not any(ch.isalpha() for ch in name):
+            raise forms.ValidationError('Skriv inn navnet ditt med bokstaver.')
+        return name
+
+    def clean(self):
+        cleaned_data = super().clean()
+        posted_plot = str(self.data.get(self.add_prefix('plot'), '')).strip() if self.is_bound else ''
+        if posted_plot and cleaned_data.get('plot') is None and 'message' in cleaned_data:
+            # The plot was deleted (or the id is nonsense): the inquiry is saved without it,
+            # but staff can still see that the visitor asked about a specific plot
+            plot_id = posted_plot[:20] if posted_plot.isdigit() else 'ukjent'
+            note = f'(Sendt fra en tomt som ikke finnes lenger på nettsiden, tomt-id {plot_id}.)'
+            cleaned_data['message'] = '\n\n'.join(filter(None, [cleaned_data['message'], note]))
+        return cleaned_data
 
     def clean_phone(self):
         phone = self.cleaned_data['phone'].strip()

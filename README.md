@@ -70,6 +70,7 @@ SITE_URL=https://www.xn--brakastlen-6cb.no
 ALLOW_INDEXING=True    # False on a test domain
 SQLITE_PATH=/srv/brakastolen/data/db.sqlite3
 SECURE_HSTS_SECONDS=3600   # the first days live; raise to 31536000 when all is well
+RATE_LIMIT_CACHE_DIR=/srv/brakastolen/data/ratelimit   # contact-form count, shared by the gunicorn workers
 ```
 
 `chmod 600 .env` so only the site's user can read it.
@@ -116,10 +117,53 @@ sudo systemctl daemon-reload && sudo systemctl enable --now brakastolen
 
 ### 5. nginx – `/etc/nginx/sites-available/brakastolen`
 
+The site answers on **one** address, `https://www.xn--brakastlen-6cb.no` (www.brakastølen.no, the same as
+`SITE_URL`). The other three names and plain `http://` get one permanent (301) redirect there, so Google
+sees a single copy of every page instead of four.
+
+**First time only – the certificate.** Point the four domains' DNS (A records) at the server, then get one
+certificate for all of them while nginx still serves only port 80 (a minimal block that answers the check):
+
+```bash
+sudo mkdir -p /var/www/certbot
+printf 'server { listen 80; server_name www.xn--brakastlen-6cb.no xn--brakastlen-6cb.no www.brakastolen.no brakastolen.no;\n  location /.well-known/acme-challenge/ { root /var/www/certbot; } }\n' | sudo tee /etc/nginx/sites-available/brakastolen
+sudo ln -s /etc/nginx/sites-available/brakastolen /etc/nginx/sites-enabled/
+sudo nginx -t && sudo systemctl reload nginx
+sudo certbot certonly --webroot -w /var/www/certbot \
+  -d www.xn--brakastlen-6cb.no -d xn--brakastlen-6cb.no -d www.brakastolen.no -d brakastolen.no
+```
+
+Then replace the file with the full configuration:
+
 ```nginx
+# Plain http, on every name: one redirect to the real address.
+# The certificate check stays on http, so `certbot renew` keeps working.
 server {
     listen 80;
     server_name www.xn--brakastlen-6cb.no xn--brakastlen-6cb.no www.brakastolen.no brakastolen.no;
+
+    location /.well-known/acme-challenge/ { root /var/www/certbot; }
+    location / { return 301 https://www.xn--brakastlen-6cb.no$request_uri; }
+}
+
+# https on the other three names: one redirect to the real address
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name xn--brakastlen-6cb.no www.brakastolen.no brakastolen.no;
+    ssl_certificate     /etc/letsencrypt/live/www.xn--brakastlen-6cb.no/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/www.xn--brakastlen-6cb.no/privkey.pem;
+
+    return 301 https://www.xn--brakastlen-6cb.no$request_uri;
+}
+
+# The site itself
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name www.xn--brakastlen-6cb.no;
+    ssl_certificate     /etc/letsencrypt/live/www.xn--brakastlen-6cb.no/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/www.xn--brakastlen-6cb.no/privkey.pem;
     client_max_body_size 20m;   # documents and photos uploaded in the dashboard
 
     # Uploads are served by nginx itself – Django doesn't when DEBUG=False
@@ -135,13 +179,13 @@ server {
 ```
 
 ```bash
-sudo ln -s /etc/nginx/sites-available/brakastolen /etc/nginx/sites-enabled/
 sudo nginx -t && sudo systemctl reload nginx
-sudo certbot --nginx -d www.xn--brakastlen-6cb.no -d xn--brakastlen-6cb.no -d www.brakastolen.no -d brakastolen.no
+curl -sI http://brakastolen.no/tomter/ | grep -i location     # -> https://www.xn--brakastlen-6cb.no/tomter/
 ```
 
-Point the domains' DNS (A records) at the server before running certbot. Static files (`/static/`)
-are served by WhiteNoise with content-hashed names and year-long caching – nothing to set up.
+(nginx older than 1.25: drop the `http2 on;` lines and write `listen 443 ssl http2;` instead.)
+
+Static files (`/static/`) are served by WhiteNoise with content-hashed names and year-long caching – nothing to set up.
 
 ### 6. Every update
 
@@ -150,7 +194,9 @@ cd /srv/brakastolen/app
 sudo -u brakastolen git pull && sudo -u brakastolen git lfs pull
 sudo -u brakastolen .venv/bin/pip install -r requirements.txt
 sudo -u brakastolen .venv/bin/python manage.py migrate
+sudo -u brakastolen .venv/bin/python manage.py build_responsive_images   # WebP sizes of new photos; "Wrote 0" if none
 sudo -u brakastolen .venv/bin/python manage.py collectstatic --noinput
+sudo -u brakastolen .venv/bin/python manage.py check --deploy
 sudo systemctl restart brakastolen
 ```
 
@@ -164,3 +210,14 @@ A nightly copy, kept for 30 days – `sudo crontab -u brakastolen -e`:
 
 `.backup` makes a consistent copy even while the site is running (a plain `cp` of a live SQLite
 file can be broken). Copy the backups folder off the server now and then.
+
+### 8. Cleaning old logs
+
+Login attempts (IP addresses) older than 90 days and dashboard activity older than 24 months are
+deleted by `manage.py prune_logs` – once a month, in the same crontab (`sudo crontab -u brakastolen -e`):
+
+```cron
+30 3 1 * * cd /srv/brakastolen/app && .venv/bin/python manage.py prune_logs
+```
+
+`python manage.py prune_logs --dry-run` shows how much would go, without deleting anything.

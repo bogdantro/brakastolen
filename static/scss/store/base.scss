@@ -14,8 +14,9 @@
   position: relative;
 }
 
+// Section titles: 15% smaller than the page title (--page-title in global.scss)
 h2 {
-  font-size: clamp(36px, 3.9vw, 64px);
+  font-size: var(--section-title);
   line-height: 1.04;
   letter-spacing: -0.02em;
 }
@@ -46,8 +47,11 @@ h3 {
     color: #33434A;
   }
 
+  // Headings inside running text (personvern, news articles): a step below the section
+  // title, and never bigger than it on a phone (where the section title is about 24px)
   h2 {
-    font-size: clamp(30px, 2.6vw, 42px);
+    font-size: max(21px, calc(var(--section-title) * 0.65));
+    line-height: 1.15;
     margin: 1.6em 0 0.5em;
     color: $heroText;
   }
@@ -338,6 +342,13 @@ h3 {
 
   h2, h3 {
     transition: color 0.25s ease;
+  }
+
+  // On /nyheter/ each post title is an h2 – a card title, not a section title, so a list of
+  // them doesn't become a stack of giant headings
+  h2 {
+    line-height: 1.15;
+    letter-spacing: -0.01em;
   }
 
   p {
@@ -712,7 +723,7 @@ html.dialog-open {
   // Focused when the popup opens, so screen readers start with «Takk, Kari!» – no frame needed
   h2 {
     margin: 0 0 14px;
-    font-size: clamp(34px, 5vw, 44px);
+    font-size: clamp(28px, 4.1vw, 36px);
     line-height: 1.1;
     color: $heroText;
     outline: none;
@@ -813,7 +824,7 @@ html.dialog-open {
     }
 
     h1 {
-      font-size: clamp(34px, 9vw, 56px);
+      font-size: var(--page-title);
       line-height: 1.08;
     }
 
@@ -853,6 +864,10 @@ html.dialog-open {
   .news-list a {
     gap: 6px;
     padding: 24px 0;
+  }
+
+  .news-list h2 {
+    font-size: 23px;
   }
 
   .data-table {
@@ -919,7 +934,7 @@ html.dialog-open {
     padding: u(200) u(116) u(90);
 
     h1 {
-      font-size: clamp(48px, u(88), 96px);
+      font-size: var(--page-title);
       line-height: 1.06;
     }
 
@@ -964,6 +979,10 @@ html.dialog-open {
     padding: u(30) 0;
   }
 
+
+  .news-list h2 {
+    font-size: clamp(28px, #{u(38)}, 36px);
+  }
 
   .news-list a {
     grid-template-columns: u(240) 1fr;
@@ -1223,11 +1242,6 @@ html.dialog-open {
     gap: 40px;
   }
 
-  .split-head h2,
-  .section-head h2 {
-    font-size: 46px;
-  }
-
 
   .steps {
     grid-template-columns: repeat(3, 1fr);
@@ -1279,5 +1293,56 @@ html.dialog-open {
     opacity: 1;
     transform: none;
     transition: none;
+  }
+}
+
+// ------------------------------------------------------------
+// Breadcrumbs – the small trail above the title in page headers and news posts
+// (core/breadcrumbs.html). Takes the header's text colour, so it reads on photo and green alike.
+// ------------------------------------------------------------
+.breadcrumbs {
+  margin-bottom: 18px;
+  font-size: 15px;
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 12px rgba(4, 14, 17, 0.45);
+
+  ol {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: inline-flex;
+    min-width: 0;
+    max-width: 100%;
+
+    & + li::before {
+      content: '/';
+      margin: 0 10px;
+      opacity: 0.6;
+    }
+  }
+
+  a {
+    color: inherit;
+    opacity: 0.85;
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible {
+      opacity: 1;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+
+  // A long news title is cut with «…» instead of filling the header twice
+  [aria-current] {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
   }
 }

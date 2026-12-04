@@ -18,16 +18,24 @@ def moved_to(name):
     return RedirectView.as_view(pattern_name=name, permanent=True, query_string=False)
 
 
+def old_page(path_without_slash):
+    """'oversiktskart' -> a pattern for /oversiktskart/ and /oversiktskart. Without this, the link
+    without a slash took two redirects (first to add the slash, then to the new page) – one is enough."""
+    return rf'^{path_without_slash}/?$'
+
+
 urlpatterns = [
     # Pages
     path('', views.hjemme, name='hjemme'),
     path('tomter/', views.tomter, name='tomter'),
+    path('tomter/<str:nummer>/', views.tomt_detail, name='tomt_detail'),  # one page per plot: /tomter/11/
     path('hytter/', views.hytter, name='hytter'),
     path('om-vaset/', views.om_vaset, name='om_vaset'),
     path('aktiviteter/', views.aktiviteter, name='aktiviteter'),
     path('om-oss/', views.om_oss, name='om_oss'),
     path('nyheter/', blog_views.nyheter, name='nyheter'),
     path('nyheter/<int:pk>/<slug:slug>/', blog_views.nyhet_detail, name='nyhet_detail'),
+    path('nyheter/<int:pk>/deling.jpg', blog_views.nyhet_share_image, name='nyhet_share_image'),
     path('kontakt/', views.kontakt, name='kontakt'),
     path('personvern/', views.personvern, name='personvern'),
 
@@ -39,22 +47,26 @@ urlpatterns = [
 
     # Old URLs from the previous WordPress website – permanent redirects keep their Google ranking.
     # The full list with reasons is in CLIENT-BRIEF.md ("Page map").
-    path('oversiktskart/', moved_to('tomter')),
-    path('vare-finn-annonser/', moved_to('hytter')),
-    path('personvernerklaering/', moved_to('personvern')),
-    path('reguleringsplan-vedtatt/', moved_to('nyheter')),
-    path('skogsavvirkning-pabegynt/', moved_to('nyheter')),
-    path('baerar-i-ar/', moved_to('nyheter')),
-    path('category/ukategorisert/', moved_to('nyheter')),
-    path('author/webmaster/', moved_to('nyheter')),
-    path('feed/', moved_to('nyheter')),
+    re_path(old_page('oversiktskart'), moved_to('tomter')),
+    # The FINN ads (plots and cabins) are listed under the plot map now
+    re_path(old_page('vare-finn-annonser'), moved_to('tomter')),
+    re_path(old_page('personvernerklaering'), moved_to('personvern')),
+    # The zoning plan documents are under the plot map; the old post stays a draft
+    re_path(old_page('reguleringsplan-vedtatt'), moved_to('tomter')),
+    re_path(old_page('skogsavvirkning-pabegynt'), moved_to('nyheter')),
+    re_path(old_page('baerar-i-ar'), moved_to('nyheter')),
+    re_path(old_page('category/ukategorisert'), moved_to('nyheter')),
+    re_path(old_page('author/webmaster'), moved_to('nyheter')),
+    re_path(old_page('feed'), moved_to('nyheter')),
     path('wp-sitemap.xml', moved_to('sitemap')),
     re_path(r'^wp-sitemap-[\w-]+\.xml$', moved_to('sitemap')),
+    # Old WordPress photos and files are gone for good: 410 tells Google to drop them sooner than a 404
+    re_path(r'^wp-content/', views.gone),
     # Leftover demo pages from the WordPress theme
     re_path(r'^portfolio(?:_cat)?/[\w-]+/?$', moved_to('hytter')),
-    path('page_category/classic/', moved_to('hjemme')),
-    path('classic-help-center/', moved_to('hjemme')),
-    path('page-404-custom/', moved_to('hjemme')),
+    re_path(old_page('page_category/classic'), moved_to('hjemme')),
+    re_path(old_page('classic-help-center'), moved_to('hjemme')),
+    re_path(old_page('page-404-custom'), moved_to('hjemme')),
 
     # The project pages were replaced by the suppliers on the Hytter page
     path('prosjekter/', moved_to('hytter')),

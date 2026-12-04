@@ -1,0 +1,13 @@
+{% comment %}
+    Visible breadcrumbs above a page title – the same trail as the BreadcrumbList structured data.
+    Parameters:
+    - crumb: the current page's name, e.g. "Om Vaset" (shown last, not linked)
+    - parent, parent_url: optional page in between, e.g. "Nyheter" and the news list's URL
+{% endcomment %}
+<nav class="breadcrumbs" aria-label="Brødsmulesti">
+  <ol>
+    <li><a href="{% url 'hjemme' %}">Hjem</a></li>
+    {% if parent %}<li><a href="{{ parent_url }}">{{ parent }}</a></li>{% endif %}
+    <li><span aria-current="page">{{ crumb }}</span></li>
+  </ol>
+</nav>

@@ -1,14 +1,26 @@
-{% load static %}{% comment %}
+{% load static l10n %}{% comment %}
     The plot map: Brakastølen's site plan, standing as on the old website's plot map – east (Ø)
     up, west (V) down – recoloured after the client's map sketch (static/images/map/brakastolen-plan.svg): green
     ground, darker green terrain, white roads, blue water and ski trails – high contrast (26.10.2026).
-    Plots are drawn into <g data-plot-layer> by JavaScript: each plot's real outline (map_shape),
-    or a standard parcel at map_x / map_y / map_rotation – all in units of this 720 × 1000 drawing.
-    Used by the plot picker (plot-picker.js) and in the dashboard (dashboard.js).
-    Parameter: map_id – id for the <svg> element.
+    Each plot is its real outline (map_shape), or a standard parcel at map_x / map_y / map_rotation –
+    all in units of this 720 × 1000 drawing.
+    Used by the plot picker (plot-picker.js), on each plot's own page, and in the dashboard (dashboard.js).
+    Parameters:
+    - map_id: id for the <svg> element
+    - plots: optional – the plots to draw, each a link to its own page, so the map works without
+      JavaScript (the plot picker turns them into buttons). Without it the layer is left empty for
+      JavaScript to fill (the dashboard).
+    - selected_plot: optional – the plot drawn as chosen (on its own page)
+    - view_box: optional – the part of the drawing to show, e.g. '0 160 360 500'
+    role="group", not "img": an image hides everything inside it from screen readers, plots included.
 {% endcomment %}
-<svg id="{{ map_id }}" class="site-map" viewBox="0 0 720 1000" role="img" aria-label="Kart over tomtene på Brakastølen">
+<svg id="{{ map_id }}" class="site-map" viewBox="{{ view_box|default:'0 0 720 1000' }}" role="group" aria-label="Kart over tomtene på Brakastølen">
   <rect width="720" height="1000" fill="#6C8A60"/>
   <image href="{% static 'images/map/brakastolen-plan.svg' %}" width="720" height="1000" preserveAspectRatio="xMidYMid meet"/>
-  <g data-plot-layer></g>
+  <g data-plot-layer>{% localize off %}{% for plot in plots %}{% if plot.is_on_map %}
+    <a href="{{ plot.get_absolute_url }}" class="plot status-{{ plot.status }}{% if plot.pk == selected_plot.pk %} is-selected{% endif %}" data-id="{{ plot.pk }}" aria-label="Tomt {{ plot.number }}, {{ plot.get_status_display|lower }}"{% if plot.pk == selected_plot.pk %} aria-current="page"{% endif %}>
+      {% if plot.map_shape %}<path class="parcel" d="{{ plot.map_shape }}"/><text class="parcel-number" x="{{ plot.map_x }}" y="{{ plot.map_label_y }}">{{ plot.number }}</text>
+      {% else %}<g transform="translate({{ plot.map_x }} {{ plot.map_y }}) rotate({{ plot.map_rotation }})"><path class="parcel" d="{{ plot.map_parcel_path }}"/><text class="parcel-number" y="1">{{ plot.number }}</text></g>{% endif %}
+    </a>{% endif %}{% endfor %}{% endlocalize %}
+  </g>
 </svg>

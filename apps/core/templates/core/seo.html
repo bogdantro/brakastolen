@@ -1,10 +1,12 @@
-{% load static %}{% comment %}
+{% load static seo %}{% comment %}
     Shared SEO tags. Use in {% block head %}:
     {% include 'core/seo.html' with title="..." description="..." image=... type="article" noindex=True %}
     - title: full page title, "Topic – benefit | Brakastølen" (aim for 50–60 characters)
     - description: 120–155 characters
     - image: optional full or /static/ URL for sharing previews (1200x630 works best)
+    - image_width, image_height: optional size of that image in pixels
     - image_alt: optional description of that image
+    - published, modified: optional datetimes for articles (article:published_time / modified_time)
 {% endcomment %}
 <title>{{ title }}</title>
 <meta name="description" content="{{ description }}">
@@ -23,15 +25,25 @@
 <meta property="og:description" content="{{ description }}">
 <meta property="og:url" content="{{ site_url }}{{ request.path }}">
 {% if image %}
-<meta property="og:image" content="{% if image|slice:':4' == 'http' %}{{ image }}{% else %}{{ site_url }}{{ image }}{% endif %}">
+<meta property="og:image" content="{{ image|absolute_url }}">
+{% if image_width and image_height %}
+<meta property="og:image:width" content="{{ image_width }}">
+<meta property="og:image:height" content="{{ image_height }}">
+{% endif %}
 {% else %}
 <meta property="og:image" content="{{ site_url }}{% static 'images/og/og-default.jpg' %}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 {% endif %}
 <meta property="og:image:alt" content="{{ image_alt|default:'Utsikt over Brakastølen og Vaset i Valdres' }}">
+{% if published %}
+<meta property="article:published_time" content="{{ published|date:'c' }}">
+{% if modified %}<meta property="article:modified_time" content="{{ modified|date:'c' }}">{% endif %}
+{% endif %}
 
 <!-- Twitter / X -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{{ og_title|default:title }}">
 <meta name="twitter:description" content="{{ description }}">
+<meta name="twitter:image" content="{% if image %}{{ image|absolute_url }}{% else %}{{ site_url }}{% static 'images/og/og-default.jpg' %}{% endif %}">
+<meta name="twitter:image:alt" content="{{ image_alt|default:'Utsikt over Brakastølen og Vaset i Valdres' }}">

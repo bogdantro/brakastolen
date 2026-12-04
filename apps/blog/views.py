@@ -1,21 +1,51 @@
 import math
 
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils.html import strip_tags
 from django.views.decorators.cache import never_cache
 
-from apps.core.seo import site_url
+from apps.core.seo import BUSINESS, site_url
+from apps.core.share import share_image_response
+from apps.core.templatetags.seo import plain
 from apps.core.views import plot_picker_context
 
 from .models import Blog
 
 WORDS_PER_MINUTE = 200
+# Google rewrites descriptions much shorter than this, and cuts them after about 155 characters
+DESCRIPTION_MIN = 110
+DESCRIPTION_MAX = 155
 
 
 def reading_minutes(text):
     """A 450-word post -> 3."""
     words = len(strip_tags(text or '').split())
     return max(1, math.ceil(words / WORDS_PER_MINUTE))
+
+
+def post_title(post):
+    """'Ulven hyttegrend' -> 'Ulven hyttegrend | Brakastølen', but a title that already names
+    Brakastølen ('Våre samarbeidspartnere på Brakastølen') doesn't get the brand twice."""
+    title = post.meta_title or post.title
+    if BUSINESS['name'].lower() in title.lower():
+        return title
+    return f"{title} | {BUSINESS['name']}"
+
+
+def post_description(post):
+    """The SEO description, else the excerpt if it is long enough, else the excerpt followed by the
+    start of the text – cut at a word, at most 155 characters."""
+    if post.meta_description:
+        return post.meta_description
+    excerpt = ' '.join(post.excerpt.split())
+    if len(excerpt) >= DESCRIPTION_MIN:
+        return plain(excerpt, DESCRIPTION_MAX)
+    text = plain(post.text)
+    if excerpt and not text.startswith(excerpt[:40]):
+        text = f'{excerpt} {text}'
+    return plain(text, DESCRIPTION_MAX)
 
 
 def nyheter(request):
@@ -43,7 +73,10 @@ def nyhet_detail(request, pk, slug):
         return redirect(post.get_absolute_url(), permanent=True)
     return render(request, 'blog/nyhet-detail.html', {
         'post': post,
-        'post_image': post.image.url if post.image else '',
+        'page_title': post_title(post),
+        'page_description': post_description(post),
+        # The 1200×630 JPEG made from the post's image (nyhet_share_image), for sharing previews
+        'share_image': reverse('nyhet_share_image', args=[post.pk]) if post.image else '',
         'is_draft': not post.is_published,
         'more_posts': Blog.objects.public().exclude(pk=post.pk)[:3],
         'minutes': reading_minutes(post.text),
@@ -52,3 +85,11 @@ def nyhet_detail(request, pk, slug):
         'share_url': site_url() + post.get_absolute_url(),
         **plot_picker_context(),
     })
+
+
+def nyhet_share_image(request, pk):
+    """The post's image as a 1200×630 JPEG for Facebook, LinkedIn and Messenger previews."""
+    post = get_object_or_404(Blog.objects.public(), pk=pk)
+    if not post.image:
+        raise Http404('Nyheten har ikke noe bilde.')
+    return share_image_response(post.image.path)

@@ -1,0 +1,60 @@
+// The plots on the site plan (core/plot-map-svg.html) – used by the plot picker and on each
+// plot's own page. Colour + a text label (legend, tooltip, aria-label), never colour alone.
+// Status colours are in global/_variables.scss, shared with the dashboard's map.
+@use '../global/variables' as *;
+
+@mixin plot-shapes {
+  // White outlines and dark fills, so plots, roads (white) and ground (green) never blur together.
+  .plot {
+    cursor: pointer;
+    outline: none;
+
+    .parcel {
+      stroke: #fff;
+      stroke-width: 2;
+      stroke-linejoin: round;
+      transition: fill 0.12s ease, opacity 0.12s ease;
+    }
+
+    .parcel-number {
+      font-family: $fontBody;
+      font-size: 13px;
+      font-weight: 600;
+      text-anchor: middle;
+      dominant-baseline: middle;
+      fill: #fff;
+      pointer-events: none;
+    }
+
+    &.status-available .parcel { fill: $availableFill; }
+    &.status-available:hover .parcel,
+    &.status-available:focus-visible .parcel { fill: $availableHover; }
+    &.status-reserved .parcel { fill: $reserved; }
+    &.status-sold .parcel { fill: $soldFill; }
+    &.status-sold .parcel-number { fill: #fff; }
+
+    &:focus-visible .parcel {
+      stroke: $accent;
+      stroke-width: 3;
+    }
+
+    &.is-selected .parcel {
+      fill: $selectedFill;
+      stroke: #fff;
+      stroke-width: 3.5;
+    }
+
+    &.is-selected .parcel-number {
+      fill: #fff;
+    }
+
+    &.is-filtered {
+      opacity: 0.25;
+    }
+
+    // «Bare ledige tomter» is on by default; sold plots still show as quietly sold, not grey
+    &.status-sold.is-filtered {
+      opacity: 0.9;
+    }
+  }
+}

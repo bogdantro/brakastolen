@@ -2,7 +2,7 @@
 {% load static seo %}
 
 {% block head %}
-{% include 'core/seo.html' with title="Om utbygger Tranberg Utvikling AS | Brakastølen" description="Brakastølen utvikles av Tranberg Utvikling AS, grunneier og utbygger på Vaset. Vi samarbeider med lokale og nasjonale aktører fra tomt til ferdig hytte." %}
+{% include 'core/seo.html' with title="Om oss – utbygger av hyttefeltet på Vaset | Brakastølen" description="Brakastølen utvikles av Tranberg Utvikling AS, grunneier og utbygger på Vaset i Valdres. Vi samarbeider med lokale aktører fra tomt til ferdig hytte." %}
 {% endblock %}
 
 {% block schema %}{% schema_about %}{% endblock %}
@@ -10,7 +10,23 @@
 {% block content %}
 <link rel="stylesheet" href="{% static 'scss/store/om-oss.css' %}">
 
-{% include 'core/page-header.html' with title="Om oss" lead="Brakastølen utvikles av Tranberg Utvikling AS – grunneier og utbygger av hyttefeltet på Vaset." image="images/projects/tinde-vaset-3939.jpg" image_alt="Stue med fjellutsikt i Tinde-hytte på Vaset" %}
+{% include 'core/page-header.html' with title="Om oss" lead="Brakastølen utvikles av Tranberg Utvikling AS – grunneier og utbygger av hyttefeltet på Vaset." image="images/projects/tinde-vaset-3939.jpg" image_alt="Stue med fjellutsikt i Tinde-hytte på Vaset" crumb="Om oss" %}
+
+<section class="section about-story" aria-labelledby="about-story-title">
+  <div class="content split">
+    <div class="split-head">
+      <h2 id="about-story-title">Grunneier og utbygger på Vaset</h2>
+      <span class="copper-rule" aria-hidden="true"></span>
+    </div>
+    <div class="prose large">
+      <p>{{ business.company }} er grunneier og utbygger av hyttefeltet Brakastølen på Vaset i {{ business.municipality }}. Selskapet ble stiftet i {{ business.founding_year }} og har adresse i {{ business.city }}. {{ business.manager_title }} er {{ business.manager }}.</p>
+      <p>Vi selger hyttetomtene selv. De ligger i mindre hyttegrender, {{ business.altitude }}, med utsikt mot Jotunheimen og sol fra morgen til kveld. Det er ingen byggeklausul på tomtene – men vil du ha hjelp, leverer vi nøkkelferdige hytteprosjekter sammen med utvalgte samarbeidspartnere. Har du egne tegninger, bruker vi et lokalt byggmesterfirma.</p>
+      <h3>Slik foregår et kjøp</h3>
+      <p>Du tar kontakt og får prospekt med pris på de ledige tomtene. Så viser vi deg rundt på Brakastølen, så du ser utsikten og solforholdene selv. Oppgjøret gjøres av EIE Fjellmegleren Fagernes, og finansiering kan ordnes med SpareBank 1 Hallingdal Valdres. Du velger tomt og hyttemodell – vi tar oss av hele byggeprosessen frem til hytta står ferdig.</p>
+      <p>Se <a href="{% url 'tomter' %}">ledige hyttetomter på Brakastølen</a>, eller <a href="{% url 'kontakt' %}">ta kontakt</a> med {{ business.contact_name }} for prospekt og visning.</p>
+    </div>
+  </div>
+</section>
 
 <section class="section">
   <div class="content split">

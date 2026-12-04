@@ -2,6 +2,7 @@ import re
 from urllib.parse import urlparse
 
 from django import forms
+from django.utils import timezone
 
 from apps.blog.models import Blog
 from apps.core.models import CostItem, FieldDocument, FinnAd, Plot, PlotCategory
@@ -25,16 +26,35 @@ def counted(max_length, rows=None):
     return forms.TextInput(attrs=attrs)
 
 
+# Whole kroner, with the thousands split by dots in groups of three or not at all:
+# '1500000', '1.500.000'. Spaces are removed before this check.
+NOK_RE = re.compile(r'\d+|\d{1,3}(?:\.\d{3})+')
+
+
 class NokField(forms.IntegerField):
     """A price typed the Norwegian way: '1 500 000', '1.500.000 kr' or '1500000' -> 1500000.
-    Shown back with spaces between the thousands."""
+    Decimals ('1500,50', '1 500.5') and minus are refused, never stripped: dropping the
+    separator would save a price 100 times too high. Shown back with spaces between the thousands.
+    dashboard.js (parseKroner) follows the same rules."""
 
     widget = forms.TextInput
+    default_error_messages = {
+        'invalid': 'Skriv prisen i hele kroner, f.eks. 1 250 000.',
+        'negative': 'Prisen kan ikke være mindre enn 0 kr.',
+    }
 
     def to_python(self, value):
-        if isinstance(value, str):
-            value = re.sub(r'(?i)\s|\.|,-|kr', '', value)  # \s also covers non-breaking spaces
-        return super().to_python(value)
+        if not isinstance(value, str):
+            return super().to_python(value)
+        text = re.sub(r'(?i)kr\.?|,-', '', value)
+        text = re.sub(r'\s', '', text)  # \s also covers non-breaking and thin spaces
+        if not text:
+            return None
+        if text.startswith('-'):
+            raise forms.ValidationError(self.error_messages['negative'], code='negative')
+        if not NOK_RE.fullmatch(text):
+            raise forms.ValidationError(self.error_messages['invalid'], code='invalid')
+        return int(text.replace('.', ''))
 
     def prepare_value(self, value):
         if isinstance(value, int):
@@ -44,6 +64,21 @@ class NokField(forms.IntegerField):
     def widget_attrs(self, widget):
         # Text input, so no min/max/step from IntegerField – just a numeric keyboard on phones
         return {'inputmode': 'numeric', 'autocomplete': 'off'}
+
+
+# The plot map's drawing is 720 × 1000 units (viewBox of core/plot-map-svg.html);
+# map_x / map_y outside it would put the plot off the map
+MAP_WIDTH = 720
+MAP_HEIGHT = 1000
+# Higher than any plot in Valdres will ever be – a typo like 9800 is caught
+MAX_ALTITUDE = 2500
+
+
+def check_map_position(value, size):
+    """A map coordinate from the hidden placement fields: None, or a number within the drawing."""
+    if value is not None and not 0 <= value <= size:
+        raise forms.ValidationError('Utenfor kartet.')
+    return value
 
 
 class PlotForm(forms.ModelForm):
@@ -73,7 +108,7 @@ class PlotForm(forms.ModelForm):
             'map_shape': forms.HiddenInput,
             'map_rotation': forms.NumberInput(attrs={'class': 'input', 'step': 1, 'min': -180, 'max': 180}),
         }
-        labels = {'area_m2': 'Størrelse (m²)'}
+        labels = {'area_m2': 'Størrelse (m²)', 'finn_url': 'FINN-annonse'}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -82,13 +117,48 @@ class PlotForm(forms.ModelForm):
         self.fields['category'].empty_label = 'Uten kategori'
         self.fields['map_rotation'].required = False
 
+    def clean_number(self):
+        """'7' when there is already a «7» (or « 7 », «t3» for «T3») is refused: two plots with one
+        number would mix up the map, the inquiries and the FINN links."""
+        number = self.cleaned_data.get('number', '').strip()
+        key = re.sub(r'\s', '', number).lower()
+        others = Plot.objects.exclude(pk=self.instance.pk).values_list('number', flat=True)
+        if any(re.sub(r'\s', '', other).lower() == key for other in others):
+            raise forms.ValidationError(f'Det finnes allerede en tomt med nummer «{number}».')
+        return number
+
+    def clean_altitude(self):
+        value = self.cleaned_data.get('altitude')
+        if value is not None and not 0 <= value <= MAX_ALTITUDE:
+            raise forms.ValidationError(f'Skriv høyden i meter over havet, mellom 0 og {format_number(MAX_ALTITUDE)}.')
+        return value
+
+    def clean_map_x(self):
+        return check_map_position(self.cleaned_data.get('map_x'), MAP_WIDTH)
+
+    def clean_map_y(self):
+        return check_map_position(self.cleaned_data.get('map_y'), MAP_HEIGHT)
+
     def clean_finn_url(self):
         return validate_finn_link(self.cleaned_data.get('finn_url', ''))
 
     def clean_map_rotation(self):
         """Empty -> the default angle, so a plot can always be saved without touching the map."""
         value = self.cleaned_data.get('map_rotation')
+        if value is not None and not -180 <= value <= 180:
+            raise forms.ValidationError('Rotasjonen må være mellom -180 og 180 grader.')
         return Plot._meta.get_field('map_rotation').default if value is None else value
+
+    def clean(self):
+        cleaned = super().clean()
+        # The position is set by clicking in the map, in hidden fields: an error there would be
+        # invisible, so it is shown above the form instead
+        if any(name in self.errors for name in ('map_x', 'map_y', 'map_shape')):
+            self.add_error(None, 'Plasseringen i kartet er ugyldig. Trykk i kartet der tomten ligger, '
+                                 'eller «Fjern fra kartet», og lagre igjen.')
+        elif (cleaned.get('map_x') is None) != (cleaned.get('map_y') is None):
+            self.add_error(None, 'Plasseringen i kartet er bare halvveis lagret. Trykk i kartet der tomten ligger, og lagre igjen.')
+        return cleaned
 
 
 class PlotQuickForm(forms.ModelForm):
@@ -136,18 +206,39 @@ class PlotCategoryForm(forms.ModelForm):
         widgets = {'name': forms.TextInput(attrs={'class': 'input', 'placeholder': 'F.eks. Byggetrinn 3'})}
         error_messages = {'name': {'unique': 'Det finnes allerede en kategori med dette navnet.'}}
 
+    def clean_name(self):
+        """The database only refuses an exact copy – «byggetrinn 3» next to «Byggetrinn 3» is refused here."""
+        name = self.cleaned_data.get('name', '').strip()
+        if PlotCategory.objects.filter(name__iexact=name).exclude(pk=self.instance.pk).exists():
+            raise forms.ValidationError('Det finnes allerede en kategori med dette navnet.')
+        return name
+
 
 def validate_finn_link(url):
-    """Only finn.no links – a typo'd or foreign link would send buyers somewhere else."""
-    host = urlparse(url).hostname or ''
-    if url and host != 'finn.no' and not host.endswith('.finn.no'):
-        raise forms.ValidationError('Lim inn lenken til annonsen på finn.no, f.eks. https://www.finn.no/…')
+    """Only finn.no links – a typo'd or foreign link would send buyers somewhere else.
+    'https://evil.example\\@finn.no/' is refused: browsers read the backslash as a slash
+    and go to evil.example, while urlparse sees finn.no."""
+    if not url:
+        return url
+    error = forms.ValidationError('Lim inn lenken til annonsen på finn.no, f.eks. https://www.finn.no/…')
+    parsed = urlparse(url)
+    try:
+        port = parsed.port
+    except ValueError:  # 'https://finn.no:abc/'
+        raise error
+    host = parsed.hostname or ''
+    if (parsed.scheme not in ('http', 'https') or '\\' in url or '@' in parsed.netloc or port is not None
+            or not (host == 'finn.no' or host.endswith('.finn.no'))):
+        raise error
     return url
 
 
 class CostItemForm(forms.ModelForm):
     """One line in «Omkostninger»: either an amount in kr or a percentage of the plot price."""
-    amount = NokField(label='Beløp (kr)', required=False, min_value=0)
+    amount = NokField(label='Beløp (kr)', required=False, min_value=0, error_messages={
+        'invalid': 'Skriv beløpet i hele kroner, f.eks. 45 000.',
+        'negative': 'Beløpet kan ikke være mindre enn 0 kr.',
+    })
 
     class Meta:
         model = CostItem
@@ -166,8 +257,18 @@ class CostItemForm(forms.ModelForm):
         self.fields['percent'].widget.input_type = 'text'
         self.fields['percent'].widget.attrs['inputmode'] = 'decimal'
 
+    def clean_percent(self):
+        percent = self.cleaned_data.get('percent')
+        # The column holds at most 99,99 – and a cost of a whole plot price is never real
+        if percent is not None and not 0 <= percent < 100:
+            raise forms.ValidationError('Skriv en prosent fra 0 til 99,99, f.eks. 2,5.')
+        return percent
+
     def clean(self):
         cleaned = super().clean()
+        # A field with its own error («2,5,» or «-5») already says what is wrong
+        if 'amount' in self.errors or 'percent' in self.errors:
+            return cleaned
         amount, percent = cleaned.get('amount'), cleaned.get('percent')
         if amount is None and percent is None:
             raise forms.ValidationError('Fyll inn enten et beløp i kroner eller en prosent av tomteprisen.')
@@ -177,11 +278,12 @@ class CostItemForm(forms.ModelForm):
 
 
 class PlotFinnLinkForm(forms.ModelForm):
-    """Just a plot's Finn link – edited on the FINN page next to the other ads."""
+    """Just a plot's FINN link – edited on the FINN page next to the other ads."""
 
     class Meta:
         model = Plot
         fields = ['finn_url']
+        labels = {'finn_url': 'FINN-annonse'}
         widgets = {
             'finn_url': forms.URLInput(attrs={'class': 'input', 'placeholder': 'https://www.finn.no/realestate/plots/ad.html?finnkode=…'}),
         }
@@ -244,10 +346,13 @@ class FieldDocumentForm(forms.ModelForm):
 class BlogForm(forms.ModelForm):
     class Meta:
         model = Blog
-        fields = ['title', 'author', 'excerpt', 'text', 'image', 'image_alt', 'is_published', 'meta_title', 'meta_description']
+        fields = ['title', 'author', 'excerpt', 'text', 'image', 'image_alt', 'is_published', 'published_at',
+                  'meta_title', 'meta_description']
         widgets = {
             'title': forms.TextInput(attrs={'class': 'input', 'placeholder': 'F.eks. Nye tomter i Ulven hyttegrend'}),
             'author': forms.TextInput(attrs={'class': 'input', 'placeholder': 'F.eks. Haakon Edland'}),
+            # The browser's own date and time picker; the format is the one <input type="datetime-local"> needs
+            'published_at': forms.DateTimeInput(attrs={'class': 'input', 'type': 'datetime-local'}, format='%Y-%m-%dT%H:%M'),
             'excerpt': forms.Textarea(attrs={'class': 'input', 'rows': 2, 'maxlength': 300,
                                              'placeholder': 'Kort oppsummering som vises i listen og i Google'}),
             'text': RichTextarea(attrs={'rows': 14, 'data-headings': 'true', 'placeholder': 'Skriv nyheten her...'}),
@@ -260,6 +365,19 @@ class BlogForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         if not self.instance.pk:
             self.initial.setdefault('is_published', False)
+        # When the form comes back with an error, the editor shows what was sent – so that must be
+        # the cleaned text too, or a pasted <img onerror=…> would run in the editor
+        key = self.add_prefix('text')
+        if self.is_bound and key in self.data:
+            self.data = self.data.copy()
+            self.data[key] = sanitize_html(self.data[key])
+        self.fields['text'].error_messages['required'] = 'Nyheten kan ikke være tom.'
+        # Left empty: a new post gets today's date, an edited one keeps its date
+        self.fields['published_at'].required = False
+        self.fields['published_at'].help_text = 'Datoen som vises på nyheten. La stå tom for dagens dato.'
+
+    def clean_published_at(self):
+        return self.cleaned_data.get('published_at') or self.instance.published_at or timezone.now()
 
     def clean_text(self):
         text = sanitize_html(self.cleaned_data.get('text', ''))

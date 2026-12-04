@@ -60,4 +60,11 @@
     </tbody>
   </table>
 </div>
+{% if page.paginator.num_pages > 1 %}
+<nav class="pager" aria-label="Sider">
+  {% if page.has_previous %}<a href="?{{ page_query }}{% if page_query %}&amp;{% endif %}page={{ page.previous_page_number }}" class="text-link" rel="prev">Forrige</a>{% else %}<span class="is-disabled" aria-hidden="true">Forrige</span>{% endif %}
+  <span>Side {{ page.number }} av {{ page.paginator.num_pages }} ({{ page.paginator.count }} henvendelser)</span>
+  {% if page.has_next %}<a href="?{{ page_query }}{% if page_query %}&amp;{% endif %}page={{ page.next_page_number }}" class="text-link" rel="next">Neste</a>{% else %}<span class="is-disabled" aria-hidden="true">Neste</span>{% endif %}
+</nav>
+{% endif %}
 {% endblock %}

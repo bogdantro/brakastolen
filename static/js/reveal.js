@@ -1,6 +1,7 @@
 // Photos glide up into place as you scroll down to them – on every page (the client's wish,
-// 26.10.2026). Mark a photo with data-reveal; the styles are in base.scss. Runs at once (not
-// on DOMContentLoaded), so photos already on screen never flash before being hidden.
+// 26.10.2026). Mark a photo with data-reveal; the styles are in base.scss. Loaded in <head>
+// without defer (base.html) and runs at once (not on DOMContentLoaded), so photos already on
+// screen are hidden before the first paint and never flash. Keep this file tiny: it blocks.
 
 (function(){
     if (!('IntersectionObserver' in window)) return;

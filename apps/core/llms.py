@@ -13,22 +13,35 @@ from django.urls import resolve, reverse
 from apps.blog.models import Blog
 
 from .models import CostItem, FieldDocument, FinnAd, Plot
-from .seo import BUSINESS, FAQ, PARTNERS, site_url
+from .seo import BUSINESS, FAQ, PARTNERS, plot_url, site_url
 from .sitemaps import PUBLIC_PAGES
 
-SKIP_TAGS = {'script', 'style', 'noscript', 'svg', 'video', 'form', 'button', 'input', 'textarea', 'select', 'label', 'template'}
+# nav: the breadcrumbs inside <main> would only repeat the page title
+SKIP_TAGS = {'script', 'style', 'noscript', 'svg', 'video', 'form', 'button', 'textarea', 'select', 'label', 'template', 'nav'}
+# Elements that never have an end tag. Counting one into `skip` (as <input> once was) would hide
+# everything after it – the whole page below the plot picker went missing that way.
+VOID_TAGS = {'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr'}
 BLOCK_TAGS = {'p', 'div', 'section', 'article', 'header', 'footer', 'aside', 'blockquote', 'br', 'tr', 'dt', 'dd'}
 HEADINGS = {'h1': '#', 'h2': '##', 'h3': '###', 'h4': '####'}
 
-# (page name, short description) for the llms.txt link list
+# (URL name, link text, short description) for the llms.txt link list
 PAGE_SUMMARIES = [
-    ('tomter', 'Hyttetomter på Brakastølen: priser, hyttegrender, høyde over havet og tomtekart.'),
-    ('hytter', 'Nøkkelferdige hytter fra Tinde Hytter, Leve Hytter og andre samarbeidspartnere.'),
-    ('om_vaset', 'Om Vaset og Brakastølen: beliggenhet, natur og avstander.'),
-    ('aktiviteter', 'Alpint, langrenn og sykkel på Vaset.'),
-    ('om_oss', 'Om utbygger Tranberg Utvikling AS og samarbeidspartnere.'),
-    ('nyheter', 'Nyheter fra Brakastølen.'),
-    ('kontakt', 'Be om prospekt eller avtal visning.'),
+    ('tomter', 'Tomter', 'Hyttetomter til salgs på Brakastølen: priser, hyttegrender, høyde over havet og tomtekart.'),
+    ('hytter', 'Hytter', 'Nøkkelferdige hytter fra Tinde Hytter, Leve Hytter og andre samarbeidspartnere.'),
+    ('om_vaset', 'Om Vaset', 'Om Vaset og Brakastølen: beliggenhet, natur, årstider og avstander.'),
+    ('aktiviteter', 'Aktiviteter', 'Alpint, langrenn og sykkel på Vaset.'),
+    ('om_oss', 'Om oss', 'Om utbygger Tranberg Utvikling AS, hvordan et kjøp foregår, og samarbeidspartnere.'),
+    ('nyheter', 'Nyheter', 'Nyheter fra Brakastølen.'),
+    ('kontakt', 'Kontakt', 'Be om prospekt eller avtal visning.'),
+]
+
+# How a purchase works – the same steps as «Slik kjøper du tomt» on /tomter/
+BUYING_STEPS = [
+    'Ta kontakt på telefon, e-post eller kontaktskjemaet – eller velg en tomt i tomtekartet.',
+    'Få prospekt med pris på de ledige tomtene og de prosjekterte nøkkelferdige hyttene.',
+    'Personlig visning på Brakastølen, så du ser utsikten og solforholdene selv.',
+    'Oppgjøret gjøres av EIE Fjellmegleren Fagernes. Finansiering kan ordnes med SpareBank 1 Hallingdal Valdres.',
+    'Ingen byggeklausul: bygg med egne tegninger, eller velg en nøkkelferdig hytte fra leverandørene.',
 ]
 
 
@@ -60,6 +73,10 @@ class MainText(HTMLParser):
             return
         if not self.in_main:
             return
+        if tag in VOID_TAGS:
+            if tag == 'br':
+                self.current += ' '
+            return
         if tag in SKIP_TAGS:
             self.skip += 1
             return
@@ -79,6 +96,8 @@ class MainText(HTMLParser):
             self.in_main = False
             return
         if not self.in_main:
+            return
+        if tag in VOID_TAGS:
             return
         if tag in SKIP_TAGS:
             self.skip = max(0, self.skip - 1)
@@ -134,6 +153,17 @@ def fact_lines():
     ]
 
 
+def plot_line(plot):
+    """'- [Hyttetomt 21](…/tomter/21/): 1 400 m², ca. 960 moh., 950 000 kr, Brakastøllie'."""
+    facts = [
+        plot.area_display,
+        f'ca. {plot.altitude} moh.' if plot.altitude else '',
+        plot.price_display or 'pris på forespørsel',
+        plot.street,
+    ]
+    return f"- [Hyttetomt {plot.number}]({site_url()}{plot_url(plot)}): {', '.join(f for f in facts if f)}"
+
+
 def build_llms_summary():
     url = site_url()
     b = BUSINESS
@@ -153,12 +183,18 @@ def build_llms_summary():
         '',
         '## Sider',
     ]
-    lines += [f"- [{name.replace('_', ' ').capitalize()}]({url}{reverse(name)}): {text}" for name, text in PAGE_SUMMARIES]
+    lines += [f'- [{label}]({url}{reverse(name)}): {text}' for name, label, text in PAGE_SUMMARIES]
     lines.append('')
 
-    available = Plot.objects.public().available().count()
+    available = list(Plot.objects.public().available())
     if available:
-        lines += ['## Ledige tomter', f'- {available} ledige tomter akkurat nå: {url}{reverse("tomter")}', '']
+        lines += ['## Ledige tomter', f'{len(available)} ledige tomter akkurat nå. Tomtekart: {url}{reverse("tomter")}', '']
+        lines += [plot_line(plot) for plot in available]
+        lines.append('')
+
+    lines.append('## Slik kjøper du tomt')
+    lines += [f'{i}. {step}' for i, step in enumerate(BUYING_STEPS, start=1)]
+    lines.append('')
 
     costs = list(CostItem.objects.all())
     if costs:

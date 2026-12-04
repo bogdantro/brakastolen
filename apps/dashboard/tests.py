@@ -353,7 +353,9 @@ class PlotListTests(DashboardTestCase):
         ids = list(Plot.objects.filter(number__in=['9', '35']).values_list('pk', flat=True))
         self.client.post(reverse('dashboard_plots_bulk'), {'plots': ids, 'status': 'sold'})
         self.assertEqual(Plot.objects.filter(status='sold').count(), 3)
-        self.assertTrue(ActivityLog.objects.filter(action='Markerte 2 tomter som solgt', target='tomt 9, 35').exists())
+        # One line per plot, so it shows in each plot's history (see test_fixes.py)
+        self.assertTrue(ActivityLog.objects.filter(action='Markerte tomt 9 som solgt', target='Tomt 9').exists())
+        self.assertTrue(ActivityLog.objects.filter(action='Markerte tomt 35 som solgt', target='Tomt 35').exists())
 
     def test_bulk_move_to_category(self):
         ids = list(Plot.objects.values_list('pk', flat=True))
@@ -511,7 +513,7 @@ class FinnDashboardTests(DashboardTestCase):
                                     f'plot-{plot.pk}-finn_url': 'https://www.finn.no/ad?finnkode=88'})
         self.assertEqual(Plot.objects.get(pk=plot.pk).finn_url, 'https://www.finn.no/ad?finnkode=88')
         self.assertContains(self.client.get('/'), 'finnkode=88')
-        self.assertTrue(ActivityLog.objects.filter(action='La inn Finn-lenke for').exists())
+        self.assertTrue(ActivityLog.objects.filter(action='La inn FINN-lenke').exists())
 
     def test_a_plot_link_must_go_to_finn(self):
         plot = Plot.objects.create(number='89', status='available')
@@ -524,8 +526,8 @@ class FinnDashboardTests(DashboardTestCase):
         Plot.objects.create(number='90', status='available')
         Plot.objects.create(number='91', status='sold')
         response = self.client.get(self.url)
-        self.assertContains(response, 'Finn-lenke for tomt 90')
-        self.assertNotContains(response, 'Finn-lenke for tomt 91')
+        self.assertContains(response, 'FINN-lenke for tomt 90')
+        self.assertNotContains(response, 'FINN-lenke for tomt 91')
 
     def test_ads_cannot_be_added_through_feltinfo(self):
         self.client.post(reverse('dashboard_field'), {'action': 'ad_add', 'ad-new-title': 'Hytte', 'ad-new-category': 'plot',

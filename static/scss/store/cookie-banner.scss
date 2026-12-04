@@ -1,13 +1,145 @@
-// cookie-banner – styled in the design phase. Palette and fonts: global/_variables.scss
+// Cookie banner (core/cookie-banner.html, cookie-banner.js): a small card at the bottom of the
+// screen, only on sites with Google Analytics switched on. «Godta alle» and «Kun nødvendige»
+// look exactly the same – saying no must be as easy as saying yes (GDPR).
 @use '../global/variables' as *;
 
-// Mobile and tablet
-@media (max-width: 1139px) {
+#cookieBanner {
+  position: fixed;
+  // Above the nav (50) and the small notices (60), below the thank-you popup (70)
+  z-index: 65;
+  background: $surface;
+  color: $black;
+  border: 1px solid $border;
+  border-top: 3px solid $primaryColor;
+  border-radius: 2px;
+  box-shadow: 0 24px 70px rgba(0, 20, 20, 0.28);
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+
+  &.active {
+    opacity: 1;
+    transform: none;
+  }
+
+  // An h2 for screen readers, but sized for a small card – never the big section title
+  h2 {
+    font-family: $fontDisplay;
+    line-height: 1.15;
+    letter-spacing: 0;
+    color: $heroText;
+  }
+
+  p {
+    color: $mutedText;
+    line-height: 1.5;
+  }
+
+  .actions {
+    display: flex;
+  }
+
+  // Same colour, size and weight for both choices
+  .button {
+    flex: 1 1 0;
+    justify-content: center;
+    min-height: 50px;
+    padding: 0 18px;
+    font-size: 16px;
+    white-space: nowrap;
+  }
+
+  > a {
+    display: inline-block;
+    color: $primaryColor;
+    font-size: 15px;
+    text-decoration: underline;
+    text-decoration-color: $accent;
+    text-underline-offset: 4px;
+
+    &:hover {
+      text-decoration-color: $primaryColor;
+    }
+  }
 }
 
-// Desktop
+// The open phone menu covers the whole screen – the banner waits behind it
+body.menu-open #cookieBanner {
+  visibility: hidden;
+}
+
+// Mobile and tablet: across the bottom of the screen
+@media (max-width: 1139px) {
+  #cookieBanner {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 22px 20px calc(20px + env(safe-area-inset-bottom));
+    border-left: 0;
+    border-right: 0;
+    border-bottom: 0;
+    border-radius: 0;
+
+    h2 {
+      font-size: 22px;
+    }
+
+    p {
+      margin-top: 8px;
+      font-size: 16px;
+    }
+
+    .actions {
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    > a {
+      margin-top: 14px;
+    }
+  }
+}
+
+// Phones narrower than two buttons side by side: stacked, still the same size
+@media (max-width: 374px) {
+  #cookieBanner .actions {
+    flex-direction: column;
+  }
+}
+
+// Desktop: a card in the lower left corner, out of the way of the content's right column
 @media only screen and (min-width: 1140px) {
+  #cookieBanner {
+    left: 24px;
+    bottom: 24px;
+    width: 440px;
+    padding: 28px 28px 24px;
+
+    h2 {
+      font-size: 25px;
+    }
+
+    p {
+      margin-top: 10px;
+      font-size: 16px;
+    }
+
+    .actions {
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    > a {
+      margin-top: 16px;
+    }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  #cookieBanner {
+    transform: none;
+    transition: none;
+  }
 }

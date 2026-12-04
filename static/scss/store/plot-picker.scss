@@ -1,6 +1,8 @@
 // Plot picker (tomtevelger) on the homepage – the Webiser prototype in the site's design:
 // light grey-blue section, square corners, the brand green, deep teal for free plots, DM Serif for numbers.
 @use '../global/variables' as *;
+@use 'plot-shapes' as *;
+@use 'sun-panel' as *;
 
 $panel: $surface;
 // Status colours ($availableFill, $reserved, $soldFill, $selectedFill …) and $mapGround are
@@ -226,6 +228,8 @@ $mapRatio: #{720 / 1000};
   // ------------------------------------------------------------
   .picker-grid {
     display: grid;
+    // A link to /tomter/#tomt-11 brings the map and the details here, below the fixed nav bar
+    scroll-margin-top: 64px;
   }
 
   .picker-list {
@@ -296,6 +300,8 @@ $mapRatio: #{720 / 1000};
     padding: 18px 22px;
     font: inherit;
     color: inherit;
+    // A link to the plot's page in the HTML (it works without JavaScript); plot-picker.js makes it pick the plot
+    text-decoration: none;
     cursor: pointer;
   }
 
@@ -437,60 +443,8 @@ $mapRatio: #{720 / 1000};
     }
   }
 
-  // Plots on the map: colour + a text label in the legend and tooltip, never colour alone.
-  // White outlines and dark fills, so plots, roads (white) and ground (green) never blur together.
-  .plot {
-    cursor: pointer;
-    outline: none;
-
-    .parcel {
-      stroke: #fff;
-      stroke-width: 2;
-      stroke-linejoin: round;
-      transition: fill 0.12s ease, opacity 0.12s ease;
-    }
-
-    .parcel-number {
-      font-family: $fontBody;
-      font-size: 13px;
-      font-weight: 600;
-      text-anchor: middle;
-      dominant-baseline: middle;
-      fill: #fff;
-      pointer-events: none;
-    }
-
-    &.status-available .parcel { fill: $availableFill; }
-    &.status-available:hover .parcel,
-    &.status-available:focus-visible .parcel { fill: $availableHover; }
-    &.status-reserved .parcel { fill: $reserved; }
-    &.status-sold .parcel { fill: $soldFill; }
-    &.status-sold .parcel-number { fill: #fff; }
-
-    &:focus-visible .parcel {
-      stroke: $accent;
-      stroke-width: 3;
-    }
-
-    &.is-selected .parcel {
-      fill: $selectedFill;
-      stroke: #fff;
-      stroke-width: 3.5;
-    }
-
-    &.is-selected .parcel-number {
-      fill: #fff;
-    }
-
-    &.is-filtered {
-      opacity: 0.25;
-    }
-
-    // «Bare ledige tomter» is on by default; sold plots still show as quietly sold, not grey
-    &.status-sold.is-filtered {
-      opacity: 0.9;
-    }
-  }
+  // Plots on the map – in _plot-shapes.scss, shared with the plot pages
+  @include plot-shapes;
 
   .map-legend {
     position: absolute;
@@ -682,199 +636,19 @@ $mapRatio: #{720 / 1000};
       text-underline-offset: 3px;
     }
 
-    // «Se solforhold på tomten»: a light frost-blue button with a yellow sun – the one warm
-    // touch on the site, kept because it is the sun
-    .card-sun {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      width: 100%;
-      min-height: 50px;
-      margin-top: 10px;
-      padding: 0 16px;
-      font: inherit;
-      cursor: pointer;
-      background: #DCEBF0;
-      border: 1px solid #A9C8D3;
-      border-radius: 2px;
-      color: $primaryColor;
-      font-weight: 600;
-      text-decoration: none;
-      transition: background 0.2s ease;
+    // «Solforhold på tomten» and its panel – in _sun-panel.scss, shared with the plot pages
+    @include sun-panel;
 
-      svg {
-        width: 22px;
-        height: 22px;
-        flex: none;
-        fill: none;
-        stroke: #C8901E;
-        stroke-width: 1.8;
-        stroke-linecap: round;
-      }
 
-      circle { fill: #F2B632; stroke: #C8901E; }
-
-      // A chevron that turns when the panel is open
-      &::after {
-        content: '';
-        width: 8px;
-        height: 8px;
-        border-right: 1.6px solid $accentDeep;
-        border-bottom: 1.6px solid $accentDeep;
-        transform: translateY(-2px) rotate(45deg);
-        transition: transform 0.2s ease;
-      }
-
-      &[aria-expanded="true"]::after {
-        transform: translateY(2px) rotate(-135deg);
-      }
-
-      &:hover { background: #C9E0E8; }
-    }
-
-    // ------------------------------------------------------------
-    // Solforhold panel (sun.js): the sun's path as a picture, then the times in a table
-    // ------------------------------------------------------------
-    .sun-panel {
-      // Lets the table shrink its text when the plot card's column is narrow (below)
-      container-type: inline-size;
-      margin-top: 10px;
-      padding: 14px 14px 12px;
-      background: #F2F7F9;
-      border: 1px solid #A9C8D3;
-      border-top: 0;
-      font-size: 14px;
-      color: $mutedText;
-    }
-
-    .sun-chart {
+    // «Alt om tomt 11» – the plot's own page
+    .card-page-link {
       display: block;
-      width: 100%;
-      height: auto;
-      overflow: visible;
-
-      .sun-horizon { stroke: $heroText; stroke-width: 1; }
-      .sun-tick { stroke: $heroText; stroke-width: 1; }
-
-      .sun-compass {
-        font-family: $fontBody;
-        font-size: 11px;
-        text-anchor: middle;
-        fill: $mutedText;
-      }
-
-      .sun-path {
-        fill: none;
-        stroke-width: 2.4;
-        stroke-linecap: round;
-        stroke-linejoin: round;
-      }
-    }
-
-    // One colour per season, the same in the picture, the legend and the table
-    $sunSummer: #E39A12;
-    $sunEquinox: #4E9A6B;
-    $sunWinter: #3F7FB5;
-    $sunToday: $primaryColor;
-
-    .sun-path.is-summer { stroke: $sunSummer; }
-    .sun-path.is-equinox { stroke: $sunEquinox; }
-    .sun-path.is-winter { stroke: $sunWinter; }
-    .sun-path.is-today { stroke: $sunToday; stroke-dasharray: 5 4; }
-
-    .sun-legend {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px 14px;
-      margin: 8px 0 10px;
-      font-size: 13px;
-    }
-
-    .sun-key {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-
-      i {
-        display: block;
-        width: 16px;
-        height: 3px;
-        border-radius: 2px;
-      }
-
-      &.is-summer i { background: $sunSummer; }
-      &.is-equinox i { background: $sunEquinox; }
-      &.is-winter i { background: $sunWinter; }
-      &.is-today i { background: repeating-linear-gradient(90deg, $sunToday 0 5px, transparent 5px 8px); }
-    }
-
-    .sun-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-variant-numeric: tabular-nums;
-
-      th, td {
-        padding: 6px 2px;
-        border-top: 1px solid $border;
-        text-align: right;
-        white-space: nowrap;
-      }
-
-      tr:first-child th {
-        border-top: 0;
-        font-size: 12px;
-        font-weight: 500;
-        color: $mutedText;
-      }
-
-      th:first-child {
-        text-align: left;
-        font-weight: 500;
-        color: $heroText;
-      }
-
-      // The season's colour as a small bar before its name, matching the lines in the picture
-      tr[class] th:first-child::before {
-        content: '';
-        display: inline-block;
-        width: 4px;
-        height: 12px;
-        margin-right: 7px;
-        border-radius: 1px;
-        vertical-align: -1px;
-      }
-
-      tr.is-summer th:first-child::before { background: $sunSummer; }
-      tr.is-equinox th:first-child::before { background: $sunEquinox; }
-      tr.is-winter th:first-child::before { background: $sunWinter; }
-      tr.is-today th:first-child::before { background: $sunToday; }
-
-      td { color: $heroText; }
-
-      // The narrowest desktop column (~220 px): smaller text, no colour bars – the row names
-      // still match the legend above
-      @container (max-width: 240px) {
-        font-size: 12.5px;
-
-        tr[class] th:first-child::before { display: none; }
-      }
-    }
-
-    .sun-note {
-      margin: 10px 0 0;
-      font-size: 12.5px;
-      line-height: 1.45;
-    }
-
-    .sun-more {
-      display: inline-block;
-      margin-top: 8px;
-      font-size: 13px;
+      margin-top: 16px;
+      font-size: 15px;
       color: $primaryColor;
       text-decoration: underline;
       text-decoration-color: $accent;
-      text-underline-offset: 3px;
+      text-underline-offset: 4px;
     }
 
     .card-link {
@@ -899,6 +673,8 @@ $mapRatio: #{720 / 1000};
   // ------------------------------------------------------------
   .field-info {
     display: grid;
+    // minmax(0, …): a column may shrink below its widest word, so nothing pokes out on a 360 px phone
+    grid-template-columns: minmax(0, 1fr);
     gap: 18px;
     margin-top: 18px;
   }
@@ -1632,6 +1408,11 @@ $mapRatio: #{720 / 1000};
       max-height: 520px;
     }
 
+    // A long cost line («2,5 % av tomteprisen») may wrap instead of poking out of a 360 px phone
+    .cost-table td {
+      white-space: normal;
+    }
+
     .selected-card {
       padding: 18px 20px 22px;
 
@@ -1703,7 +1484,7 @@ $mapRatio: #{720 / 1000};
 
 @media (min-width: 700px) {
   .plot-picker .field-info {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 }
 

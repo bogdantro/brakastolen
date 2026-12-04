@@ -33,6 +33,8 @@
         <span class="login-rule" aria-hidden="true"></span>
 
         {% if error %}<p class="login-error" role="alert">{{ error }}</p>{% endif %}
+        {% comment %} Flash messages, e.g. «Siden var utløpt. Logg inn på nytt.» after a stale form {% endcomment %}
+        {% for message in messages %}<p class="login-error" role="{% if message.level_tag == 'error' %}alert{% else %}status{% endif %}">{{ message }}</p>{% endfor %}
 
         <form method="post" class="login-form" novalidate>
           {% csrf_token %}

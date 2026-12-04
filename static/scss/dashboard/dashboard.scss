@@ -763,6 +763,18 @@ input[type="file"] { font: inherit; font-size: 15px; max-width: 100%; }
 
 .empty-cell { padding: 34px 16px !important; text-align: center !important; color: $mutedText; }
 
+// «Forrige · Side 2 av 4 · Neste» under a long list
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-top: 18px;
+  font-size: 15px;
+  color: $mutedText;
+  .is-disabled { visibility: hidden; }
+}
+
 // ------------------------------------------------------------
 // The plots page
 // ------------------------------------------------------------

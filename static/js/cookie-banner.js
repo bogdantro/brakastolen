@@ -44,18 +44,36 @@ function loadAnalytics(gaId){
     window.gtag('config', gaId);
 }
 
-function showCookieBanner(banner){
+// Matches the fade in cookie-banner.scss
+const BANNER_FADE_MS = 300;
+let hideTimer = null;
+
+function showCookieBanner(banner, moveFocus){
+    // A close that is still fading out must not hide the banner that was just reopened
+    clearTimeout(hideTimer);
     banner.hidden = false;
     requestAnimationFrame(function(){
         banner.classList.add('active');
     });
+    // Reopened from the footer: keyboard and screen reader users land on the first choice
+    if (moveFocus){
+        banner.querySelector('[data-consent]').focus();
+    }
 }
 
 function hideCookieBanner(banner){
+    // Focus goes back to the footer button if the banner was reopened from there, so a
+    // keyboard user isn't dropped at the top of the page when the banner disappears
+    const hadFocus = banner.contains(document.activeElement);
     banner.classList.remove('active');
-    setTimeout(function(){
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(function(){
         banner.hidden = true;
-    }, 300);
+    }, BANNER_FADE_MS);
+    if (hadFocus){
+        const settings = document.querySelector('[data-cookie-settings]');
+        if (settings) settings.focus();
+    }
 }
 
 document.addEventListener('DOMContentLoaded', function(){
@@ -92,7 +110,7 @@ document.addEventListener('DOMContentLoaded', function(){
     document.querySelectorAll('[data-cookie-settings]').forEach(function(link){
         link.addEventListener('click', function(e){
             e.preventDefault();
-            showCookieBanner(banner);
+            showCookieBanner(banner, true);
         });
     });
 });

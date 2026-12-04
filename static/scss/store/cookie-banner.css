@@ -1,3 +1,117 @@
+#cookieBanner {
+  position: fixed;
+  z-index: 65;
+  background: #FBFCFD;
+  color: #111A1D;
+  border: 1px solid rgba(17, 26, 29, 0.16);
+  border-top: 3px solid #002223;
+  border-radius: 2px;
+  box-shadow: 0 24px 70px rgba(0, 20, 20, 0.28);
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+#cookieBanner.active {
+  opacity: 1;
+  transform: none;
+}
+#cookieBanner h2 {
+  font-family: "DM Serif Display", Georgia, "Times New Roman", serif;
+  line-height: 1.15;
+  letter-spacing: 0;
+  color: #0B1619;
+}
+#cookieBanner p {
+  color: #4B5A61;
+  line-height: 1.5;
+}
+#cookieBanner .actions {
+  display: flex;
+}
+#cookieBanner .button {
+  flex: 1 1 0;
+  justify-content: center;
+  min-height: 50px;
+  padding: 0 18px;
+  font-size: 16px;
+  white-space: nowrap;
+}
+#cookieBanner > a {
+  display: inline-block;
+  color: #002223;
+  font-size: 15px;
+  text-decoration: underline;
+  text-decoration-color: #9CC3D0;
+  text-underline-offset: 4px;
+}
+#cookieBanner > a:hover {
+  text-decoration-color: #002223;
+}
 
+body.menu-open #cookieBanner {
+  visibility: hidden;
+}
+
+@media (max-width: 1139px) {
+  #cookieBanner {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 22px 20px calc(20px + env(safe-area-inset-bottom));
+    border-left: 0;
+    border-right: 0;
+    border-bottom: 0;
+    border-radius: 0;
+  }
+  #cookieBanner h2 {
+    font-size: 22px;
+  }
+  #cookieBanner p {
+    margin-top: 8px;
+    font-size: 16px;
+  }
+  #cookieBanner .actions {
+    gap: 10px;
+    margin-top: 16px;
+  }
+  #cookieBanner > a {
+    margin-top: 14px;
+  }
+}
+@media (max-width: 374px) {
+  #cookieBanner .actions {
+    flex-direction: column;
+  }
+}
+@media only screen and (min-width: 1140px) {
+  #cookieBanner {
+    left: 24px;
+    bottom: 24px;
+    width: 440px;
+    padding: 28px 28px 24px;
+  }
+  #cookieBanner h2 {
+    font-size: 25px;
+  }
+  #cookieBanner p {
+    margin-top: 10px;
+    font-size: 16px;
+  }
+  #cookieBanner .actions {
+    gap: 12px;
+    margin-top: 20px;
+  }
+  #cookieBanner > a {
+    margin-top: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #cookieBanner {
+    transform: none;
+    transition: none;
+  }
+}
 
 /*# sourceMappingURL=cookie-banner.css.map */

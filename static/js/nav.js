@@ -13,16 +13,35 @@ document.addEventListener('DOMContentLoaded', function(){
     const SCROLL_TOLERANCE = 6;
 
     // ------------------------------------------------------------
-    // Mobile menu – Escape closes it, the page can't scroll while open
+    // Mobile menu – Escape closes it, the page can't scroll while open, and Tab stays
+    // inside the menu: everything behind it is made inert, so a keyboard user can't
+    // wander off into the hidden page
     // ------------------------------------------------------------
+    const desktop = window.matchMedia('(min-width: 1140px)');
+    let madeInert = [];
+
     function isOpen(){
         return toggle.getAttribute('aria-expanded') === 'true';
     }
 
+    function setPageInert(inert){
+        if (inert){
+            madeInert = Array.prototype.filter.call(document.body.children, function(element){
+                return element !== header && element.tagName !== 'SCRIPT' && !element.inert;
+            });
+            madeInert.forEach(function(element){ element.inert = true; });
+        } else {
+            madeInert.forEach(function(element){ element.inert = false; });
+            madeInert = [];
+        }
+    }
+
     function setOpen(open){
+        if (open === isOpen()) return;
         toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
         links.classList.toggle('is-open', open);
         document.body.classList.toggle('menu-open', open);
+        setPageInert(open);
     }
 
     toggle.addEventListener('click', function(){
@@ -40,6 +59,13 @@ document.addEventListener('DOMContentLoaded', function(){
         link.addEventListener('click', function(){
             setOpen(false);
         });
+    });
+
+    // Turning a tablet or widening the window past the phone layout: the desktop nav has
+    // no open state, so close the menu instead of leaving the page locked and inert
+    desktop.addEventListener('change', function(e){
+        // (Focus stays where it is: the links are visible in the desktop nav, the toggle isn't)
+        if (e.matches) setOpen(false);
     });
 
     // ------------------------------------------------------------
