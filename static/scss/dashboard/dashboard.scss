@@ -95,7 +95,7 @@ svg { flex-shrink: 0; }
   padding: 0 24px;
   background: $secondColor;
 
-  img { width: 46px; height: auto; }
+  img { width: 40px; height: auto; }  // the same deer as the public site's nav
   > span { display: flex; flex-direction: column; line-height: 1; }
   .brand-name { font-family: $fontDisplay; font-size: 23px; }
   .brand-sub { margin-top: 7px; font-size: 14px; color: $accent; }
@@ -423,6 +423,78 @@ textarea { min-height: 110px; resize: vertical; }
 input[type="checkbox"], input[type="radio"] { width: auto; min-height: 0; accent-color: $primaryColor; }
 input[type="checkbox"] { width: 18px; height: 18px; }
 input[type="file"] { font: inherit; font-size: 15px; max-width: 100%; }
+
+// The Norwegian file picker dashboard.js puts in place of the browser's own button
+.file-picker {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 46px;
+  padding: 4px 6px 4px 4px;
+  background: #fff;
+  border: 1px dashed $lineStrong;
+  border-radius: 2px;
+  font-size: 15px;
+  transition: border-color 0.15s ease, background 0.15s ease;
+
+  &.has-file { border-style: solid; }
+  &.is-dragover { border-color: $primaryColor; border-style: solid; background: $card; }
+  &.has-error { border-color: $danger; }
+
+  .file-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    flex-shrink: 0;
+    min-height: 36px;
+    padding: 0 13px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    color: $primaryColor;
+    background: $card;
+    border: 1px solid $lineStrong;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+
+    svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+    &:hover { border-color: $primaryColor; }
+    &:focus-visible { outline: none; border-color: $primaryColor; box-shadow: 0 0 0 3px rgba($accent, 0.35); }
+  }
+
+  .file-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: $mutedText;
+  }
+  &.has-file .file-name { color: $black; }
+
+  .file-clear {
+    flex-shrink: 0;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    font-size: 20px;
+    line-height: 1;
+    color: $mutedText;
+    background: none;
+    border: 0;
+    border-radius: 2px;
+    cursor: pointer;
+    &:hover, &:focus-visible { color: $danger; background: $card; outline: none; }
+    &[hidden] { display: none; }
+  }
+}
+
+// In the compact document rows the picker matches the 40px title field next to it
+.row-field .file-picker { min-height: 40px; padding-top: 2px; padding-bottom: 2px; color: $black; }
+.row-field .file-picker .file-button { min-height: 32px; }
 
 .field { display: flex; flex-direction: column; gap: 7px; margin-bottom: 18px; min-width: 0; }
 .field > label, .field > legend { font-size: 15px; font-weight: 600; color: $black; padding: 0; }
@@ -1397,7 +1469,7 @@ a.card-title:hover { text-decoration: underline; text-decoration-thickness: 1px;
     text-decoration: none;
     font-family: $fontDisplay;
     font-size: 21px;
-    img { width: 34px; height: auto; }
+    img { width: 28px; height: auto; }
   }
 
   .menu-button {

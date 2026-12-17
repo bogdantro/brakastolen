@@ -869,6 +869,22 @@ class FieldInfoTests(MediaTestCase):
         call_command('seed_field_info', stdout=io.StringIO())
         self.assertEqual((CostItem.objects.count(), FinnAd.objects.count(), FieldDocument.objects.count()), (6, 11, 2))
 
+    def test_finn_prices_follow_finn_but_keep_prices_edited_in_the_dashboard(self):
+        """FINN is always the right price (client, 18.12.2026)."""
+        import importlib
+
+        from django.apps import apps as django_apps
+
+        from .models import FinnAd
+        migration = importlib.import_module('apps.core.migrations.0014_finn_prices_december')
+        plot_ad = FinnAd.objects.get(url__endswith='finnkode=471023190')
+        cabin_ad = FinnAd.objects.get(url__endswith='finnkode=284633576')
+        FinnAd.objects.filter(pk=plot_ad.pk).update(price=1850000)  # the old price, as on the live site
+        FinnAd.objects.filter(pk=cabin_ad.pk).update(price=6000000)  # a price the client set by hand
+        migration.update_prices(django_apps, None)
+        self.assertEqual(FinnAd.objects.get(pk=plot_ad.pk).price, 1650000)
+        self.assertEqual(FinnAd.objects.get(pk=cabin_ad.pk).price, 6000000)
+
     def test_the_old_png_of_the_plan_is_replaced_by_the_pdf(self):
         from django.core.files.base import ContentFile
         from .models import FieldDocument

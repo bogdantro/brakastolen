@@ -93,7 +93,7 @@ svg {
   background: #001819;
 }
 .brand img {
-  width: 46px;
+  width: 40px;
   height: auto;
 }
 .brand > span {
@@ -558,6 +558,109 @@ input[type=file] {
   font: inherit;
   font-size: 15px;
   max-width: 100%;
+}
+
+.file-picker {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 46px;
+  padding: 4px 6px 4px 4px;
+  background: #fff;
+  border: 1px dashed rgba(17, 26, 29, 0.22);
+  border-radius: 2px;
+  font-size: 15px;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.file-picker.has-file {
+  border-style: solid;
+}
+.file-picker.is-dragover {
+  border-color: #002223;
+  border-style: solid;
+  background: #E6ECEF;
+}
+.file-picker.has-error {
+  border-color: #A23B2A;
+}
+.file-picker .file-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+  min-height: 36px;
+  padding: 0 13px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  color: #002223;
+  background: #E6ECEF;
+  border: 1px solid rgba(17, 26, 29, 0.22);
+  border-radius: 2px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.file-picker .file-button svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.file-picker .file-button:hover {
+  border-color: #002223;
+}
+.file-picker .file-button:focus-visible {
+  outline: none;
+  border-color: #002223;
+  box-shadow: 0 0 0 3px rgba(156, 195, 208, 0.35);
+}
+.file-picker .file-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #4B5A61;
+}
+.file-picker.has-file .file-name {
+  color: #111A1D;
+}
+.file-picker .file-clear {
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  font-size: 20px;
+  line-height: 1;
+  color: #4B5A61;
+  background: none;
+  border: 0;
+  border-radius: 2px;
+  cursor: pointer;
+}
+.file-picker .file-clear:hover, .file-picker .file-clear:focus-visible {
+  color: #A23B2A;
+  background: #E6ECEF;
+  outline: none;
+}
+.file-picker .file-clear[hidden] {
+  display: none;
+}
+
+.row-field .file-picker {
+  min-height: 40px;
+  padding-top: 2px;
+  padding-bottom: 2px;
+  color: #111A1D;
+}
+
+.row-field .file-picker .file-button {
+  min-height: 32px;
 }
 
 .field {
@@ -2111,7 +2214,7 @@ a.card-title:hover {
     font-size: 21px;
   }
   .topbar-brand img {
-    width: 34px;
+    width: 28px;
     height: auto;
   }
   .menu-button {

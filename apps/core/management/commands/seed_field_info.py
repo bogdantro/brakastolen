@@ -34,12 +34,13 @@ PERCENT_COSTS = [
 FINN_ADS = [
     # Every ad from Tranberg Utvikling, Tinde Hytter and Leve Hytter in a FINN search for
     # «Brakastølen» (27.10.2026) – the client asked for all of them. Also added to the live
-    # database by migration 0010_finn_ads_brakastolen; titles as updated by 0012_finn_ads_november.
+    # database by migration 0010_finn_ads_brakastolen; titles as updated by 0012_finn_ads_november,
+    # prices as on FINN 18.12.2026 (0014_finn_prices_december) – FINN is always the right price.
     {'title': title, 'url': f'https://www.finn.no/realestate/{section}/ad.html?finnkode={code}', 'kind': kind, 'price': price,
      'category': 'plot' if section == 'plots' else 'cabin'}
     for title, section, code, kind, price in [
         ('Eksklusiv tomt med panoramautsikt og sol fra morgen til kveld', 'plots', 471023190,
-         'Tomt, Brakastølvegen 110 – Tranberg Utvikling', 1850000),
+         'Tomt, Brakastølvegen 110 – Tranberg Utvikling', 1650000),
         ('Solrike panoramatomter – Brakastølen/Vaset', 'plots', 470544998,  # the e-bike campaign has ended
          'Tomter, Øyebakkin – Tranberg Utvikling', 1400000),
         ('Drømmetomter – solvendt, luftig og med panoramautsikt', 'plots', 400288938,
@@ -59,7 +60,7 @@ FINN_ADS = [
         ('Nøkkelferdig og arealeffektiv hytte med 4 soverom og 2 bad', 'leisuresale', 276520828,
          'Hytte med tomt, Øyebakkin – Tinde Hytter', 4860000),
         ('Utsiktshytte på solrik tomt ca. 1000 moh. – tomt, graving og betong inkludert', 'leisuresale', 284633576,
-         'Hytte med tomt, Brakastøllie – Leve Hytter', 5440000),
+         'Hytte med tomt, Brakastøllie – Leve Hytter', 5816000),
     ]
 ]
 

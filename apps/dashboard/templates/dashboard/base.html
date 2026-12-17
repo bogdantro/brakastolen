@@ -18,7 +18,7 @@
   {% with name=request.resolver_match.url_name %}
   <header class="topbar">
     <a href="{% url 'dashboard_home' %}" class="topbar-brand">
-      <img src="{% static 'images/logo/logo-mark-hvit.png' %}" alt="" width="34" height="24">
+      <img src="{% static 'images/logo/tranberg-hjort-hvit.png' %}" alt="" width="28" height="30">
       <span>{{ business.name }}</span>
     </a>
     <button type="button" class="menu-button" aria-expanded="false" aria-controls="sidebar" data-menu-button>
@@ -29,7 +29,7 @@
 
   <aside class="sidebar" id="sidebar">
     <a href="{% url 'dashboard_home' %}" class="brand">
-      <img src="{% static 'images/logo/logo-mark-hvit.png' %}" alt="" width="46" height="32">
+      <img src="{% static 'images/logo/tranberg-hjort-hvit.png' %}" alt="" width="40" height="44">
       <span>
         <span class="brand-name">{{ business.name }}</span>
         <span class="brand-sub">Dashbord</span>

@@ -418,6 +418,80 @@ document.addEventListener('DOMContentLoaded', function(){
     }
 
     // ------------------------------------------------------------
+    // File picker: the browser's own button speaks the browser's language
+    // («Choose File», «No file chosen»), so every file field gets a button and
+    // file name in Norwegian instead. The real input stays in the form (hidden),
+    // so submitting, «required» and the server checks work as before. A file
+    // can also be dropped on the picker.
+    // ------------------------------------------------------------
+    const UPLOAD_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>';
+
+    document.querySelectorAll('input[type="file"]').forEach(function(input){
+        const picker = document.createElement('span');
+        picker.className = 'file-picker';
+
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'file-button';
+        button.innerHTML = UPLOAD_ICON;  // fixed icon markup only
+        button.append(input.multiple ? 'Velg filer' : 'Velg fil');
+
+        const name = document.createElement('span');
+        name.className = 'file-name';
+        name.setAttribute('aria-live', 'polite');
+
+        const clear = document.createElement('button');
+        clear.type = 'button';
+        clear.className = 'file-clear';
+        clear.setAttribute('aria-label', 'Fjern valgt fil');
+        clear.textContent = '×';
+
+        input.insertAdjacentElement('beforebegin', picker);
+        picker.append(button, name, clear, input);
+        input.classList.add('visually-hidden');
+        input.tabIndex = -1;  // the button takes keyboard focus instead
+
+        function update(){
+            const files = Array.from(input.files || []);
+            name.textContent = files.length ? files.map(function(file){ return file.name; }).join(', ') : 'Ingen fil valgt';
+            picker.classList.toggle('has-file', files.length > 0);
+            picker.classList.remove('has-error');
+            clear.hidden = files.length === 0;
+        }
+
+        button.addEventListener('click', function(){ input.click(); });
+        clear.addEventListener('click', function(){
+            input.value = '';
+            update();
+            button.focus();
+        });
+        input.addEventListener('change', update);
+        // A required picker left empty: show it on the picker, not on the hidden input
+        input.addEventListener('invalid', function(){
+            picker.classList.add('has-error');
+            button.focus();
+        });
+
+        picker.addEventListener('dragover', function(event){
+            event.preventDefault();
+            picker.classList.add('is-dragover');
+        });
+        picker.addEventListener('dragleave', function(){ picker.classList.remove('is-dragover'); });
+        picker.addEventListener('drop', function(event){
+            event.preventDefault();
+            picker.classList.remove('is-dragover');
+            const dropped = event.dataTransfer.files;
+            if (!dropped.length) return;
+            const kept = new DataTransfer();
+            Array.from(dropped).slice(0, input.multiple ? dropped.length : 1).forEach(function(file){ kept.items.add(file); });
+            input.files = kept.files;
+            update();
+        });
+
+        update();
+    });
+
+    // ------------------------------------------------------------
     // Character counters on SEO fields (data-counter + maxlength)
     // ------------------------------------------------------------
     document.querySelectorAll('[data-counter]').forEach(function(field){
