@@ -1,4 +1,5 @@
-// Tomter: intro with key numbers, the plot picker, how to buy (steps), cabin groups and the FAQ.
+// Tomter: intro with key numbers, the plot picker, how to buy (steps), cabin groups, the total price
+// and the FAQ.
 @use '../global/variables' as *;
 
 .plots-stats {
@@ -13,11 +14,12 @@
   }
 }
 
-.faq-section {
-  border-top: 1px solid $border;
+.plots-price {
+  background: $card;
 }
 
-@media (max-width: 1139px) {
+.faq-section {
+  border-top: 1px solid $border;
 }
 
 @media only screen and (min-width: 1140px) {

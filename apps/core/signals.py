@@ -9,15 +9,17 @@ from django.dispatch import receiver
 from apps.blog.models import Blog
 
 from .images import shrink_upload
+from .models import Plot
 
 logger = logging.getLogger(__name__)
 
 IMAGE_FIELDS = {
     Blog: ['image'],
+    Plot: ['photo'],
 }
 
-# Fields stored as WebP – the smallest format all current browsers show. News photos stay
-# JPEG: they double as the share image, and LinkedIn and some apps don't show WebP previews.
+# Fields stored as WebP – the smallest format all current browsers show. News and plot photos
+# stay JPEG: they double as the share image, and LinkedIn and some apps don't show WebP previews.
 WEBP_FIELDS = set()
 
 

@@ -107,7 +107,7 @@ class LlmsTests(SeoFixTestCase):
         make_plot()
         text = self.client.get('/llms-full.txt').content.decode()
         self.assertIn(FAQ[-1]['question'], text)  # homepage FAQ, below the picker
-        self.assertIn('Slik kjøper du tomt', text)  # /tomter/, below the picker
+        self.assertIn('Slik kjøper du hyttetomt på Brakastølen', text)  # /tomter/, below the picker
         self.assertIn('Eller ta kontakt direkte', text)  # /kontakt/ contact details
         self.assertIn(BUSINESS['contact_name'], text)
 

@@ -7,7 +7,10 @@
 {% endcomment %}
 
 {% block head %}
-{% include 'core/seo.html' with title=page_title description=page_description image_alt="Kart over tomtene på Brakastølen, Vaset" %}
+{% with photo_alt="Utsikt fra tomt "|add:plot.number|add:" på Brakastølen, Vaset" %}
+{% if plot.photo %}{% include 'core/seo.html' with title=page_title description=page_description image=plot.photo.url image_alt=photo_alt %}
+{% else %}{% include 'core/seo.html' with title=page_title description=page_description %}{% endif %}
+{% endwith %}
 {% endblock %}
 
 {% block schema %}{% schema_plot plot %}{% endblock %}
@@ -17,7 +20,7 @@
 
 {% url 'tomter' as tomter_url %}
 {% with crumb_name="Tomt "|add:plot.number %}
-{% include 'core/page-header.html' with title="Tomt "|add:plot.number|add:" – hyttetomt på Brakastølen, Vaset" crumb=crumb_name parent="Tomter" parent_url=tomter_url meta=plot.get_status_display|add:" · "|add:plot.card_meta %}
+{% include 'core/page-header.html' with title="Tomt "|add:plot.number|add:" – hyttetomt på Vaset i Valdres" crumb=crumb_name parent="Tomter" parent_url=tomter_url meta=plot.get_status_display|add:" · "|add:plot.card_meta %}
 {% endwith %}
 
 <section class="plot-page" aria-label="Om tomten">
@@ -73,6 +76,21 @@
       <figcaption>Tomten er ikke tegnet inn i kartet ennå. <a href="{{ tomter_url }}#tomtevelger">Se alle tomtene i kartet</a></figcaption>
       {% endif %}
     </figure>
+  </div>
+</section>
+
+<section class="plot-about" aria-labelledby="about-plot-title">
+  <div class="content{% if plot.photo %} has-photo{% endif %}">
+    <div>
+      <h2 id="about-plot-title">Om tomt {{ plot.number }}</h2>
+      <p>{{ plot_intro }}</p>
+      <p><a href="{% url 'om_vaset' %}">Les mer om Vaset</a> eller se <a href="{% url 'hytter' %}">hyttene du kan bygge</a>.</p>
+    </div>
+    {% if plot.photo %}
+    <figure class="plot-photo">
+      <img src="{{ plot.photo.url }}" alt="Utsikt fra tomt {{ plot.number }} på Brakastølen, Vaset" loading="lazy">
+    </figure>
+    {% endif %}
   </div>
 </section>
 

@@ -78,6 +78,11 @@
   background: #9CC3D0;
 }
 
+.hikes {
+  border-top: 1px solid rgba(17, 26, 29, 0.16);
+  background: #E6ECEF;
+}
+
 .live-here {
   border-top: 1px solid rgba(17, 26, 29, 0.16);
 }

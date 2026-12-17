@@ -2,24 +2,24 @@
 {% load static seo images %}
 
 {% block head %}
-{% include 'core/seo.html' with title="Alpint, langrenn og sykkel på Vaset i Valdres | Brakastølen" description="Alpint med 9 nedfarter, ca. 120 km preparerte langrennsløyper og et eldorado for sykling. Opplev Vaset i Valdres sommer og vinter." %}
+{% include 'core/seo.html' with title="Alpint, langrenn og sykkel på Vaset i Valdres | Brakastølen" description="Langrenn fra Gomobu til Synet, alpint i Vaset skiheiser, sykling på Mjølkevegen og fiske i fjellvann. Se hva du kan gjøre på Vaset i Valdres hele året." %}
 {% endblock %}
 
-{% block schema %}{% schema_page "Aktiviteter" "Aktiviteter på Vaset i Valdres" "Alpint med 9 nedfarter, ca. 120 km langrennsløyper og merkede sykkelløyper – aktiviteter sommer og vinter på Vaset." %}{% endblock %}
+{% block schema %}{% schema_page "Aktiviteter" "Aktiviteter på Vaset i Valdres" "Langrenn, alpint i Vaset skiheiser, sykling på Mjølkevegen, fotturer og fiske – aktiviteter sommer og vinter på Vaset." %}{% endblock %}
 
 {% block content %}
 <link rel="stylesheet" href="{% static 'scss/store/aktiviteter.css' %}">
 
-{% include 'core/page-header.html' with title="Aktiviteter" lead="Alpint, langrenn og sykkel – rett utenfor hytteveggen, sommer som vinter." image="images/misc/langrenn-vaset.jpg" image_alt="Preparerte langrennsløyper over snaufjellet ved Vaset" crumb="Aktiviteter" %}
+{% include 'core/page-header.html' with title="Aktiviteter på Vaset i Valdres" lead="Alpint, langrenn og sykkel – rett utenfor hytteveggen, sommer som vinter." image="images/misc/langrenn-vaset.jpg" image_alt="Preparerte langrennsløyper over snaufjellet ved Vaset" crumb="Aktiviteter" %}
 
 <section class="activities-intro section" aria-labelledby="activities-intro-title">
   <div class="content split">
     <div class="split-head">
-      <h2 id="activities-intro-title">Et av de mest attraktive hytteområdene i Valdres</h2>
+      <h2 id="activities-intro-title">Vinter og sommer på Vaset</h2>
       <span class="copper-rule" aria-hidden="true"></span>
     </div>
     <div class="prose large">
-      <p>Vaset kan tilby spennende aktiviteter både sommer og vinter. Om vinteren venter skiheisene og ca. 120 km preparerte løyper; om sommeren er området et eldorado for syklister i alle aldre.</p>
+      <p>Vaset er et av de mest attraktive hytteområdene i Valdres, med spennende aktiviteter både sommer og vinter. Om vinteren venter skiheisene og ca. 120 km preparerte løyper; om sommeren er området et eldorado for syklister i alle aldre.</p>
     </div>
   </div>
 
@@ -27,7 +27,7 @@
     <ul class="stat-row">
       <li><strong>9</strong><span>Nedfarter i Vaset skiheiser</span></li>
       <li><strong>120 <small>km</small></strong><span>Preparerte langrennsløyper (ca.)</span></li>
-      <li><strong>1137 <small>moh.</small></strong><span>Toppen av fjellet «Syni», med ski helt opp</span></li>
+      <li><strong>1137 <small>moh.</small></strong><span>Toppen av Synet (Syni), med ski helt opp</span></li>
       <li><strong>4,5 <small>m</small></strong><span>Bredde på løypemaskinene – to klassiske spor og skøytetrasé</span></li>
     </ul>
   </div>
@@ -41,9 +41,9 @@
     </figure>
     <div class="activity-text">
       <p class="season">Vinter</p>
-      <h2 id="alpint-title">Alpint</h2>
+      <h2 id="alpint-title">Alpint i Vaset skiheiser</h2>
       <span class="copper-rule" aria-hidden="true"></span>
-      <p>Vaset skiheiser har 9 nedfarter i ulike vanskelighetsgrader. Vaset er et flott alternativ for barnefamilier og de som vil øve seg på rails eller hopp.</p>
+      <p>Vaset skiheiser ligger {{ business.ski_centre_distance }} fra Brakastølen og har 9 nedfarter i ulike vanskelighetsgrader. Vaset er et flott alternativ for barnefamilier og de som vil øve seg på rails eller hopp.</p>
       <ul class="fact-list">
         <li>Nedfarter i ulike vanskelighetsgrader</li>
         <li>Flott for barnefamilier</li>
@@ -61,10 +61,10 @@
     </figure>
     <div class="activity-text">
       <p class="season">Vinter</p>
-      <h2 id="langrenn-title">Langrenn</h2>
+      <h2 id="langrenn-title">Langrenn på Vaset og ved Gomobu</h2>
       <span class="copper-rule" aria-hidden="true"></span>
       <p>Løypenettet på Vaset er på ca. 120 kilometer, og prepareres av Vasetløypene SA med to store løypemaskiner med en bredde på 4,5 meter. Maskinene lager to klassiske spor med skøytetrasé i midten.</p>
-      <p>Løypene varierer fra lysløype i granskog, til løypene på snaufjellet innenfor Gomobu. Her kan du gå skiturer på slake vidder – og helt opp på fjellet «Syni» på 1137 moh.</p>
+      <p>Løypene varierer fra lysløype i granskog, til løypene på snaufjellet innenfor Gomobu. Her kan du gå skiturer på slake vidder – og helt opp på Synet (Syni) på 1137 moh.</p>
       <ul class="fact-list">
         <li>Preparert av Vasetløypene SA</li>
         <li>Klassisk og skøyting i samme trasé</li>
@@ -83,10 +83,10 @@
     </figure>
     <div class="activity-text">
       <p class="season">Sommer</p>
-      <h2 id="sykkel-title">Sykkel</h2>
+      <h2 id="sykkel-title">Sykkel på Vaset og Mjølkevegen</h2>
       <span class="copper-rule" aria-hidden="true"></span>
       <p>Vaset ligger midt i et eldorado for syklister i alle aldre og på alle nivåer. Sykkelmiljøet i Valdres har vokst de siste årene, med beintøffe ritt og familievennlige turer langs den nasjonale sykkelruta «Mjølkevegen».</p>
-      <p>Fra Gomobu finnes det flere titalls flotte og merkede sykkelløyper som passer for hele familien.</p>
+      <p>Fra Gomobu finnes det flere titalls flotte og merkede sykkelløyper som passer for hele familien. Runden rundt Vasetvatnet er på ca. 11 km og er en lett familietur.</p>
       <ul class="fact-list">
         <li>Merkede løyper fra Gomobu</li>
         <li>Nasjonal sykkelrute «Mjølkevegen»</li>
@@ -96,10 +96,36 @@
   </div>
 </section>
 
+<section class="hikes section" id="fotturer" aria-labelledby="fotturer-title">
+  <div class="content split">
+    <div class="split-head">
+      <h2 id="fotturer-title">Fotturer og fiske rundt Vaset</h2>
+      <span class="copper-rule" aria-hidden="true"></span>
+    </div>
+    <div class="prose large">
+      <p>Synet på 1137 moh. er et fint turmål ved Vaset. Den korteste turen er ca. 1,5 km hver vei og tar rundt en halv time opp, så den passer for barn også. Fra Gomobu er turen ca. 6 km.</p>
+      <p>I Vestre Slidre statsallmenning kan du fiske ørret og abbor i 20 vann og ti elver med ett og samme fiskekort. Regler og fiskekort finner du hos <a href="https://www.vestre-slidre-fjellstyre.no/fiske" target="_blank" rel="noopener">Vestre Slidre fjellstyre</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="skifore" aria-labelledby="skifore-title">
+  <div class="content split">
+    <div class="split-head">
+      <h2 id="skifore-title">Skiføre og webkamera på Vaset</h2>
+      <span class="copper-rule" aria-hidden="true"></span>
+    </div>
+    <div class="prose large">
+      <p>Sjekk føret før du drar. <a href="https://vasetloypene.no/" target="_blank" rel="noopener">Vasetløypene</a> preparerer løypene, og på <a href="https://sporet.no/" target="_blank" rel="noopener">Sporet</a> finner du løypestatus og kart.</p>
+      <p>Gomobu Fjellstue har <a href="https://gomobu.no/webkamera/" target="_blank" rel="noopener">webkamera</a> mot sørøst, nordøst og vest, så du kan se været på fjellet. For alpint finner du føret i Vaset skiheiser på <a href="https://fnugg.no/vaset/" target="_blank" rel="noopener">Fnugg</a>.</p>
+    </div>
+  </div>
+</section>
+
 <section class="live-here section" aria-labelledby="live-here-title">
   <div class="content split">
     <div class="split-head">
-      <h2 id="live-here-title">Bo midt i det</h2>
+      <h2 id="live-here-title">Hyttetomt midt i fjellet på Vaset</h2>
       <span class="copper-rule" aria-hidden="true"></span>
     </div>
     <div>

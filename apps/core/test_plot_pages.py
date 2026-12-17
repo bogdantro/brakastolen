@@ -121,7 +121,7 @@ class PlotPageTests(MediaTestCase):
         response = self.client.get('/tomter/11/')
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, '<title>Tomt 11 på Vaset – 1 012 m² hyttetomt | Brakastølen</title>')
-        self.assertContains(response, '<h1>Tomt 11 – hyttetomt på Brakastølen, Vaset</h1>')
+        self.assertContains(response, '<h1>Tomt 11 – hyttetomt på Vaset i Valdres</h1>')
         self.assertContains(response, '1 500 000 kr')
         self.assertContains(response, '<span class="dot" aria-hidden="true"></span>Ledig</p>')
         self.assertContains(response, 'ca. 985 moh.')

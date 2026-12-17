@@ -50,7 +50,7 @@ def webpage(page_type, path, name):
 
 @register.filter
 def absolute_url(url):
-    """'/static/x.jpg' -> 'https://www.brakastølen.no/static/x.jpg' (always SITE_URL, never the request host)."""
+    """'/static/x.jpg' -> 'https://www.brakastolen.no/static/x.jpg' (always SITE_URL, never the request host)."""
     return seo.absolute(url)
 
 

@@ -746,7 +746,7 @@ def other_plots_on_map(plot=None):
 
 @staff_required
 def dashboard_plot_create(request):
-    form = PlotForm(request.POST or None)
+    form = PlotForm(request.POST or None, request.FILES or None)
     if request.method == 'POST' and form.is_valid():
         plot = form.save(commit=False)
         plot.order = next_order(Plot)
@@ -762,15 +762,22 @@ def dashboard_plot_create(request):
 def dashboard_plot_edit(request, pk):
     plot = get_object_or_404(Plot, pk=pk)
     edit_url = reverse('dashboard_plot_edit', args=[plot.pk])
-    form = PlotForm(request.POST or None, instance=plot)
+    # Read before the form is checked: validating changes the plot in memory already
+    old_photo = plot.photo.name
+    form = PlotForm(request.POST or None, request.FILES or None, instance=plot)
     if request.method == 'POST' and form.is_valid():
         form.save()
+        if old_photo != plot.photo.name:
+            # A replaced or removed photo doesn't linger in media/
+            delete_unused_file(Plot, 'photo', old_photo, plot.photo.storage)
         log_activity(request, 'Oppdaterte tomt', str(plot), edit_url)
         messages.success(request, f'Tomt {plot.number} ble oppdatert.')
         return redirect(reverse('dashboard_plots'))
     return render(request, 'dashboard/plot_form.html', {
         'form': form,
         'plot': plot,
+        # The saved photo, not the one in a form that was just refused
+        'current_photo': plot.photo.storage.url(old_photo) if old_photo else '',
         'map_plots': other_plots_on_map(plot),
         'plot_streets': street_names(),
         'inquiries': Inquiry.objects.filter(plot=plot, is_spam=False)[:10],
@@ -782,9 +789,10 @@ def dashboard_plot_edit(request, pk):
 @require_POST
 def dashboard_plot_delete(request, pk):
     plot = get_object_or_404(Plot, pk=pk)
-    name = str(plot)
+    name, photo = str(plot), plot.photo
     unlink_activity(reverse('dashboard_plot_edit', args=[plot.pk]))
     plot.delete()
+    delete_unused_file(Plot, 'photo', photo.name, photo.storage)
     log_activity(request, 'Slettet tomt', name)
     messages.success(request, f'«{name}» ble slettet.')
     return redirect(reverse('dashboard_plots'))

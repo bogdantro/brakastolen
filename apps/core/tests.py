@@ -117,7 +117,7 @@ class PageTests(MediaTestCase):
 
     def test_homepage_presents_the_cabin_suppliers_like_the_old_site(self):
         response = self.client.get('/')
-        self.assertContains(response, 'Våre hytteleverandører')
+        self.assertContains(response, 'Hytteleverandører på Brakastølen')
         self.assertContains(response, 'https://www.tindehytter.no')
         self.assertContains(response, 'https://www.levehytter.no')
 
@@ -891,7 +891,7 @@ class SeedSiteTests(MediaTestCase):
         self.assertEqual(Plot.objects.count(), 54)
         self.assertEqual(Plot.objects.get(number='11').altitude, 985)
         self.assertEqual((CostItem.objects.count(), FinnAd.objects.count(), FieldDocument.objects.count()), (6, 11, 2))
-        self.assertEqual(Blog.objects.count(), 6)
+        self.assertEqual(Blog.objects.count(), 11)  # 6 from the old site, 5 local posts
 
 
 class StaticFilesTests(TestCase):

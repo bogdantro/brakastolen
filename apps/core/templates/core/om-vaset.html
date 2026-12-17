@@ -2,15 +2,15 @@
 {% load static seo images %}
 
 {% block head %}
-{% include 'core/seo.html' with title="Vaset i Valdres – hytteliv ved Panoramavegen | Brakastølen" description="Vaset ligger i Vestre Slidre, ca. 18 km fra Fagernes og ca. 200 km fra Oslo. Åpent fjellandskap, levende stølsmiljø og utsikt mot Jotunheimen." %}
+{% include 'core/seo.html' with title="Vaset i Valdres – hytteliv ved Panoramavegen | Brakastølen" description="Vaset ligger i Vestre Slidre i Valdres, ved Panoramavegen mot Hemsedal. Les om veien hit, butikker og servering, skiløyper og turer ved Vasetvatnet." %}
 {% endblock %}
 
-{% block schema %}{% schema_page "Om Vaset" "Om Vaset i Valdres" "Vaset i Vestre Slidre: beliggenhet, avstander, natur og aktiviteter rundt hyttefeltet Brakastølen." %}{% endblock %}
+{% block schema %}{% schema_page "Om Vaset" "Vaset i Valdres" "Vaset i Vestre Slidre: veien hit, butikker og servering, natur og aktiviteter rundt hyttefeltet Brakastølen." %}{% endblock %}
 
 {% block content %}
 <link rel="stylesheet" href="{% static 'scss/store/om-vaset.css' %}">
 
-{% include 'core/page-header.html' with title="Om Vaset" lead="Et av de mest attraktive hytteområdene i Valdres – høyt og fritt ved Panoramavegen, med utsyn mot Jotunheimen." image="images/projects/leve-hytte-utsikt-til-syndin.jpg" image_alt="Utsikt mot Syndin og fjellene rundt Vaset" crumb="Om Vaset" %}
+{% include 'core/page-header.html' with title="Vaset i Valdres" lead="Et av de mest attraktive hytteområdene i Valdres – høyt og fritt i Vestre Slidre, ved Panoramavegen mot Hemsedal, med utsyn mot Jotunheimen." image="images/projects/leve-hytte-utsikt-til-syndin.jpg" image_alt="Utsikt mot Syndin og fjellene rundt Vaset" crumb="Om Vaset" %}
 
 <section class="area-intro section" aria-labelledby="area-title">
   <div class="content split">
@@ -29,7 +29,7 @@
 <section class="route-section section" aria-labelledby="route-title">
   <div class="content">
     <div class="section-head">
-      <h2 id="route-title">Slik kommer du hit</h2>
+      <h2 id="route-title">Veien til Vaset fra Oslo, Fagernes og Hemsedal</h2>
       <a href="{{ business.maps_url }}" class="text-link" target="_blank" rel="noopener">Se Brakastølen på kartet</a>
     </div>
     <ol class="route">
@@ -52,6 +52,7 @@
         <span class="note">Vaset grenser mot Hemsedal – og veien dit er en opplevelse i seg selv</span>
       </li>
     </ol>
+    <p class="route-text">Fra Oslo følger du E16 til Valdres og tar av mot Vaset på Panoramavegen. Turen til Brakastølen tar {{ business.drive_times.Oslo }}. Fra Fagernes tar det {{ business.drive_times.Fagernes }}, og fra Hemsedal og Beitostølen {{ business.drive_times.Hemsedal }}.</p>
     <p class="route-text">Panoramavegen over til Hemsedal gjør tilgjengeligheten til Vaset god, også mot vest, samtidig som en kjøretur langs denne legendariske veien er en opplevelse i seg selv.</p>
   </div>
 </section>
@@ -63,9 +64,10 @@
       <span class="copper-rule" aria-hidden="true"></span>
     </div>
     <div class="prose large">
-      <p>Om vinteren prepareres ca. 120 km langrennsløyper av Vasetløypene SA – fra lysløype i granskog til snaufjellet innenfor Gomobu. Her kan du gå skiturer på slake vidder, og helt opp på fjellet «Syni» på 1137 moh. Vaset skiheiser har 9 nedfarter i ulike vanskelighetsgrader.</p>
+      <p>Om vinteren prepareres ca. 120 km langrennsløyper av Vasetløypene SA – fra lysløype i granskog til snaufjellet innenfor Gomobu. Her kan du gå skiturer på slake vidder, og helt opp på Synet (Syni) på 1137 moh. Vaset skiheiser har 9 nedfarter i ulike vanskelighetsgrader.</p>
       <p>Om sommeren er Vaset et eldorado for syklister i alle aldre og på alle nivåer. Fra Gomobu går det flere titalls merkede sykkelløyper som passer for hele familien – og familievennlige turer langs den nasjonale sykkelruta «Mjølkevegen».</p>
-      <p>Hele året ligger tomtene på Brakastølen {{ business.altitude }}, med utsikt i 180 grader og sol fra morgen til kveld. <a href="{% url 'aktiviteter' %}">Les mer om aktivitetene</a>, se <a href="{% url 'tomter' %}">ledige hyttetomter på Vaset</a>, eller <a href="{% url 'kontakt' %}">ta kontakt</a> for en personlig visning.</p>
+      <p>Vil du lenger ut, går Stølsviddarunden gjennom hjertet av Stølsvidda, der mange av stølene fortsatt er i drift. Store Syndinrunden på 51 km tar deg til fjellvannene ved Syndin.</p>
+      <p>Hele året ligger tomtene på Brakastølen {{ business.altitude }}, med utsikt i 180 grader og sol fra morgen til kveld. <a href="{% url 'aktiviteter' %}">Les mer om aktivitetene</a>, se <a href="{% url 'tomter' %}">ledige hyttetomter på Vaset</a>, eller <a href="{% url 'kontakt' %}">ta kontakt</a> for en personlig visning. Sammenligner du flere steder, kan du lese rådene våre om <a href="{% url 'hyttetomter_valdres' %}">hyttetomter i Valdres</a>.</p>
     </div>
   </div>
 </section>
@@ -78,24 +80,31 @@
 <section class="area-cards section" aria-labelledby="area-cards-title">
   <div class="content">
     <div class="section-head">
-      <h2 id="area-cards-title">I området</h2>
+      <h2 id="area-cards-title">Butikker, servering og turmål på Vaset</h2>
     </div>
     <ul class="area-grid">
       <li>
-        {% responsive_img 'images/projects/tinde-hytte-05-12031243.jpg' alt='Hytte med torvtak i det åpne fjellandskapet' sizes='(min-width: 1140px) 28vw, 100vw' loading='lazy' data_reveal=True %}
+        {% responsive_img 'images/projects/tinde-hytte-05-12031243.jpg' alt='Hytte med torvtak i det åpne fjellandskapet' sizes='(min-width: 1140px) 22vw, 100vw' loading='lazy' data_reveal=True %}
         <h3>Levende stølsmiljø</h3>
         <p>Åpent og variert fjellterreng, der stølstradisjonen fortsatt lever.</p>
       </li>
       <li>
-        {% responsive_img 'images/misc/vaset-vinter-svarthvit.jpg' alt='Vinterfjellet ved Vaset' sizes='(min-width: 1140px) 28vw, 100vw' loading='lazy' data_reveal=True %}
+        {% responsive_img 'images/misc/vaset-vinter-svarthvit.jpg' alt='Vinterfjellet ved Vaset' sizes='(min-width: 1140px) 22vw, 100vw' loading='lazy' data_reveal=True %}
         <h3>Butikker og servering</h3>
-        <p>Butikker og hyggelige serveringssteder på Vaset – blant annet Intersport.</p>
+        <p>På Vaset finner du Joker Vaset og Intersport Vaset. Vil du spise ute, kan du velge mellom Gomobu Fjellstue, Sekskanten Kro og Pub og Vasetstølen.</p>
       </li>
       <li>
         <a href="{% url 'aktiviteter' %}">
-          {% responsive_img 'images/misc/kiting-pa-vaset.jpg' alt='Snøkiting på Vaset' sizes='(min-width: 1140px) 28vw, 100vw' loading='lazy' data_reveal=True %}
+          {% responsive_img 'images/misc/kiting-pa-vaset.jpg' alt='Snøkiting på Vaset' sizes='(min-width: 1140px) 22vw, 100vw' loading='lazy' data_reveal=True %}
           <h3>Aktiviteter hele året</h3>
           <p>Alpint, ca. 120 km langrennsløyper og et eldorado for sykling.</p>
+        </a>
+      </li>
+      <li>
+        <a href="{% url 'aktiviteter' %}#fotturer">
+          {% responsive_img 'images/projects/tinde-hytte-04-12031241.jpg' alt='Torvtekt hytte med utsikt over fjellterrenget ved Vaset' sizes='(min-width: 1140px) 22vw, 100vw' loading='lazy' data_reveal=True %}
+          <h3>Vasetvatnet og Synet</h3>
+          <p>Sykle rundt Vasetvatnet, en tur på ca. 11 km, eller gå til toppen av Synet på 1137 moh.</p>
         </a>
       </li>
     </ul>
@@ -105,11 +114,12 @@
 <section class="facts-section section" aria-labelledby="facts-title">
   <div class="content split">
     <div class="split-head">
-      <h2 id="facts-title">Kort fortalt</h2>
+      <h2 id="facts-title">Vaset kort fortalt</h2>
       <span class="copper-rule" aria-hidden="true"></span>
     </div>
     <dl class="rows">
-      <div><dt>Kommune</dt><dd>{{ business.municipality }}, Valdres</dd></div>
+      <div><dt>Kommune</dt><dd>{{ business.municipality }} i Valdres, {{ business.region }}</dd></div>
+      <div><dt>Postadresse</dt><dd>{{ business.place_postal_code }} {{ business.place_city }}</dd></div>
       <div><dt>Høyde</dt><dd>Tomtene ligger {{ business.altitude }}</dd></div>
       <div><dt>Avstand</dt><dd>{{ business.distances.Fagernes|capfirst }} til Fagernes, {{ business.distances.Oslo }} til Oslo</dd></div>
       <div><dt>Vei</dt><dd>Panoramavegen mellom Valdres og Hemsedal</dd></div>

@@ -29,6 +29,7 @@ urlpatterns = [
     path('', views.hjemme, name='hjemme'),
     path('tomter/', views.tomter, name='tomter'),
     path('tomter/<str:nummer>/', views.tomt_detail, name='tomt_detail'),  # one page per plot: /tomter/11/
+    path('hyttetomter-valdres/', views.hyttetomter_valdres, name='hyttetomter_valdres'),
     path('hytter/', views.hytter, name='hytter'),
     path('om-vaset/', views.om_vaset, name='om_vaset'),
     path('aktiviteter/', views.aktiviteter, name='aktiviteter'),

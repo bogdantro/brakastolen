@@ -16,6 +16,7 @@
     <div class="footer-company">
       <h2>Selskapsinfo</h2>
       <p>{{ business.company }}<br>{{ business.street }}<br>{{ business.postal_code }} {{ business.city }}</p>
+      <p>Hyttefeltet: {{ business.place_street }}, {{ business.place_postal_code }} {{ business.place_city }}<br>Vaset i {{ business.municipality }}, Valdres</p>
       <p>Org.nr. {{ business.org_number_display }}</p>
     </div>
 
@@ -29,7 +30,8 @@
     <nav class="footer-links" aria-label="Bunnmeny">
       <h2>Nettsiden</h2>
       <ul>
-        <li><a href="{% url 'tomter' %}">Tomter</a></li>
+        <li><a href="{% url 'tomter' %}">Hyttetomter</a></li>
+        <li><a href="{% url 'hyttetomter_valdres' %}">Hyttetomter i Valdres</a></li>
         <li><a href="{% url 'hytter' %}">Hytter</a></li>
         <li><a href="{% url 'om_vaset' %}">Om Vaset</a></li>
         <li><a href="{% url 'aktiviteter' %}">Aktiviteter</a></li>

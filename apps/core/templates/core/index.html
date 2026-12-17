@@ -2,7 +2,7 @@
 {% load static seo images %}
 
 {% block head %}
-{% include 'core/seo.html' with title="Hyttetomter på Vaset i Valdres – sol og utsikt | Brakastølen" description="Hyttetomter til salgs på Brakastølen, Vaset: 900–1050 moh., utsikt mot Jotunheimen og sol fra morgen til kveld. Fra 900 000 kr, ingen byggeklausul." %}
+{% include 'core/seo.html' with title="Hyttetomter på Vaset i Valdres – sol og utsikt | Brakastølen" description="Hyttetomter til salgs på Vaset i Vestre Slidre, Valdres. 900–1050 moh., utsikt mot Jotunheimen og ingen byggeklausul. Tomter fra 900 000 kr + omk." %}
 {% endblock %}
 
 {% block schema %}{% schema_home faq %}{% endblock %}
@@ -25,7 +25,7 @@
 
   <div class="hero-text">
     <h1><span class="hero-line">Stort utvalg av hyttetomter</span> <span class="hero-line">på Vaset i Valdres.</span></h1>
-    <p class="place">Brakastølen, Vaset · Valdres</p>
+    <p class="place">Brakastølen på Vaset · {{ business.municipality }} i Valdres</p>
     <span class="hero-rule" aria-hidden="true"></span>
     <p class="lead">Storslått natur. Egen hyttedrøm.<br>Noen steder føles bare riktige.</p>
     <a href="{% url 'tomter' %}" class="circle-link">
@@ -42,9 +42,9 @@ lies on the photo itself, on a see-through dark wash (client, 26.10.2026) {% end
 <section class="intro" aria-labelledby="intro-title">
   <div class="intro-grid">
     <div class="intro-text">
-      <h2 id="intro-title">Høyt og fritt ved Panoramavegen</h2>
+      <h2 id="intro-title">Høyt og fritt ved Panoramavegen på Vaset</h2>
       <span class="copper-rule" aria-hidden="true"></span>
-      <p class="intro-lead">Brakastølen – Vaset i Valdres ligger høyt og flott ved Panoramavegen mellom Valdres og Hemsedal.</p>
+      <p class="intro-lead">Brakastølen ligger høyt og flott på Vaset i {{ business.municipality }}, ved Panoramavegen mellom Valdres og Hemsedal. Det er {{ business.shop_distance }} til butikk på Vaset, og {{ business.drive_times.Fagernes }} å kjøre til Fagernes.</p>
       <p>Området er en naturperle og byr på et flott og variert fjellterreng med et levende stølsmiljø, varierte aktiviteter, butikker og hyggelige serveringssteder.</p>
       <a href="{% url 'om_vaset' %}" class="circle-link"><span class="circle" aria-hidden="true">{% include 'core/arrow.svg' %}</span>Mer om Vaset</a>
     </div>
@@ -76,8 +76,8 @@ a cabin plot at Vaset (owner, 04.12.2026). Facts only from the old site and the 
       <p>Alle tomtene har spektakulær utsikt i 180 grader og sol fra morgen til kveld. Det er ingen byggeklausul. Du kan bygge med egne tegninger, eller velge en nøkkelferdig hytte fra Tinde Hytter, Leve Hytter eller en av de andre leverandørene – så tar vi oss av hele byggeprosessen frem til hytta står ferdig.</p>
       <p>Tomtene har pris fra {{ business.price_from_display }} pluss omkostninger. I tomtekartet ser du hver tomt med størrelse, pris og høyde over havet, og om den er ledig, reservert eller solgt. Under kartet finner du omkostningene, reguleringsplanen og tomtene som ligger ute på FINN.</p>
       <p>Kjøpet er enkelt: Du får prospekt med pris, og vi viser deg rundt på Brakastølen, så du ser utsikten og solforholdene selv. Oppgjøret gjøres av EIE Fjellmegleren Fagernes, og finansiering kan ordnes med SpareBank 1 Hallingdal Valdres.</p>
-      <p>Om vinteren har Vaset ca. 120 km preparerte langrennsløyper og skiheiser med 9 nedfarter. Om sommeren er området et eldorado for sykling, med merkede sykkelløyper fra Gomobu.</p>
-      <p><a href="{% url 'tomter' %}">Se alle ledige hyttetomter på Brakastølen</a>, eller <a href="{% url 'kontakt' %}">ta kontakt</a> for prospekt og en personlig visning.</p>
+      <p>Om vinteren har Vaset ca. 120 km preparerte langrennsløyper, og til Vaset skiheiser er det {{ business.ski_centre_distance }} fra Brakastølen. Om sommeren kan du sykle rundt Vasetvatnet, følge Mjølkevegen eller ta de merkede løypene fra Gomobu.</p>
+      <p><a href="{% url 'tomter' %}">Se alle ledige hyttetomter på Brakastølen</a>, eller <a href="{% url 'kontakt' %}">ta kontakt</a> for prospekt og en personlig visning. Sammenligner du flere områder, kan du lese rådene våre om <a href="{% url 'hyttetomter_valdres' %}">hyttetomter i Valdres</a>.</p>
     </div>
   </div>
 </section>
@@ -87,7 +87,7 @@ a cabin plot at Vaset (owner, 04.12.2026). Facts only from the old site and the 
     {% responsive_img 'images/projects/tinde-vaset-4030.jpg' alt='Soverom med fjellutsikt i Tinde-hytte på Vaset' sizes='100vw' loading='lazy' %}
   </div>
   <div class="cabins-card">
-    <h2>Hytter skreddersydd for din familie</h2>
+    <h2>Nøkkelferdige hytter på Vaset</h2>
     <span class="copper-rule" aria-hidden="true"></span>
     <p>Velg tomt og hyttemodell fra Tinde Hytter, Leve Hytter eller en av de andre samarbeidspartnerne – så tar vi oss av hele byggeprosessen frem til hytta står ferdig.</p>
     <a href="{% url 'hytter' %}" class="circle-link"><span class="circle" aria-hidden="true">{% include 'core/arrow.svg' %}</span>Les om hyttene</a>
@@ -97,7 +97,7 @@ a cabin plot at Vaset (owner, 04.12.2026). Facts only from the old site and the 
 <section class="suppliers section" aria-labelledby="suppliers-title">
   <div class="content">
     <div class="section-head">
-      <h2 id="suppliers-title">Våre hytteleverandører</h2>
+      <h2 id="suppliers-title">Hytteleverandører på Brakastølen</h2>
       <a href="{% url 'hytter' %}" class="text-link">Les om hyttene</a>
     </div>
     <p class="suppliers-lead">På tomtene i Brakastølen kan du velge blant flere norske kvalitetsleverandører av hytter – eller bygge med egne tegninger sammen med en lokal byggmester.</p>
@@ -139,7 +139,7 @@ a cabin plot at Vaset (owner, 04.12.2026). Facts only from the old site and the 
 with the text lying on each photo (client, 26.10.2026). The slides are in core/views.py, HOME_ACTIVITIES. {% endcomment %}
 <section class="activities" aria-labelledby="activities-title" data-carousel>
   <div class="content activities-head">
-    <h2 id="activities-title">Aktiviteter hele året</h2>
+    <h2 id="activities-title">Aktiviteter på Vaset hele året</h2>
     <div>
       <p>Vaset er et av de mest attraktive hytteområdene i Valdres – med spennende aktiviteter både sommer og vinter, rett utenfor hytteveggen.</p>
       <a href="{% url 'aktiviteter' %}" class="text-link">Mer om aktivitetene</a>
@@ -179,7 +179,7 @@ with the text lying on each photo (client, 26.10.2026). The slides are in core/v
 <section class="news-section section">
   <div class="content">
     <div class="section-head">
-      <h2>Nyheter</h2>
+      <h2>Nytt fra Brakastølen</h2>
       <a href="{% url 'nyheter' %}" class="text-link">Alle nyheter</a>
     </div>
     <ul class="news-list">
@@ -200,7 +200,7 @@ with the text lying on each photo (client, 26.10.2026). The slides are in core/v
 <section class="faq-section section" aria-labelledby="faq-title">
   <div class="content split">
     <div class="split-head">
-      <h2 id="faq-title">Ofte stilte spørsmål</h2>
+      <h2 id="faq-title">Spørsmål og svar om Brakastølen</h2>
       <span class="copper-rule" aria-hidden="true"></span>
       <p>Det folk oftest lurer på før de kommer på visning.</p>
       <div class="faq-contact">

@@ -21,7 +21,7 @@
     <div class="nav-panel" id="nav-links">
       <ul class="links">
         {% url 'tomter' as tomter_url %}{% url 'hytter' as hytter_url %}{% url 'om_vaset' as om_vaset_url %}{% url 'aktiviteter' as aktiviteter_url %}{% url 'kontakt' as kontakt_url %}
-        <li><a href="{{ tomter_url }}" {% if request.path == tomter_url %}aria-current="page"{% endif %}>Tomter</a></li>
+        <li><a href="{{ tomter_url }}" {% if request.path == tomter_url %}aria-current="page"{% endif %}>Hyttetomter</a></li>
         <li><a href="{{ hytter_url }}" {% if request.path == hytter_url %}aria-current="page"{% endif %}>Hytter</a></li>
         <li><a href="{{ om_vaset_url }}" {% if request.path == om_vaset_url %}aria-current="page"{% endif %}>Om Vaset</a></li>
         <li><a href="{{ aktiviteter_url }}" {% if request.path == aktiviteter_url %}aria-current="page"{% endif %}>Aktiviteter</a></li>

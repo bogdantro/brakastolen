@@ -403,6 +403,42 @@
   opacity: 0.9;
 }
 
+.plot-about {
+  background: #E6ECEF;
+}
+.plot-about .content {
+  display: grid;
+  gap: 24px;
+}
+.plot-about h2 {
+  margin: 0 0 12px;
+  font-family: "DM Serif Display", Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  font-size: 28px;
+  color: #0B1619;
+}
+.plot-about p {
+  margin: 0;
+  max-width: 40em;
+  color: #4B5A61;
+}
+.plot-about p + p {
+  margin-top: 1em;
+}
+.plot-about a {
+  color: #002223;
+}
+.plot-about .plot-photo {
+  margin: 0;
+}
+.plot-about .plot-photo img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3/2;
+  object-fit: cover;
+  background: #D3DDE2;
+}
+
 .plot-field {
   background: #E6ECEF;
 }
@@ -541,6 +577,9 @@
   .plot-page .plot-map {
     order: -1;
   }
+  .plot-about {
+    padding: 22px 0;
+  }
   .plot-field {
     padding: 18px 0 48px;
   }
@@ -566,6 +605,7 @@
   .plot-page .plot-map {
     order: 0;
   }
+  .plot-about .has-photo,
   .plot-field .field-grid {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
@@ -581,6 +621,14 @@
   }
   .plot-page .plot-info {
     padding: 32px 32px 34px;
+  }
+  .plot-about {
+    padding: calc(var(--u) * 40) 0;
+  }
+  .plot-about .has-photo {
+    grid-template-columns: minmax(340px, 5fr) minmax(0, 6fr);
+    align-items: center;
+    gap: calc(var(--u) * 48);
   }
   .plot-field {
     padding: calc(var(--u) * 30) 0 calc(var(--u) * 90);

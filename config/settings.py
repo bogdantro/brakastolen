@@ -67,9 +67,9 @@ def env_list(key, default=''):
 DEBUG = env_bool('DEBUG', False)
 
 # Public address of the site – used for canonical URLs, sitemap, structured data
-# and the list of trusted origins below. The domain has an "ø", so it is written
-# the way browsers send it (punycode): www.brakastølen.no = www.xn--brakastlen-6cb.no
-SITE_URL = env('SITE_URL', 'https://www.xn--brakastlen-6cb.no').rstrip('/')
+# and the list of trusted origins below. www.brakastolen.no is the one address Google should
+# see; brakastølen.no (www.xn--brakastlen-6cb.no in the browser) only redirects to it.
+SITE_URL = env('SITE_URL', 'https://www.brakastolen.no').rstrip('/')
 
 # False on test/staging domains: search engines are told not to index anything
 # (robots.txt blocks all, plus noindex header and meta tag on every page).
@@ -98,7 +98,7 @@ ALLOWED_HOSTS = env_list('ALLOWED_HOSTS', 'localhost,127.0.0.1,[::1]' if DEBUG e
 if not DEBUG and (not ALLOWED_HOSTS or '*' in ALLOWED_HOSTS):
     raise ImproperlyConfigured(
         'ALLOWED_HOSTS must list the real domain names when DEBUG=False, e.g. '
-        'ALLOWED_HOSTS=www.xn--brakastlen-6cb.no,xn--brakastlen-6cb.no,www.brakastolen.no,brakastolen.no'
+        'ALLOWED_HOSTS=www.brakastolen.no,brakastolen.no,www.xn--brakastlen-6cb.no,xn--brakastlen-6cb.no'
     )
 
 # Sites allowed to submit forms (needed for HTTPS POST requests).

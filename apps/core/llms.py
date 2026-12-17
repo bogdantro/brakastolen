@@ -13,7 +13,7 @@ from django.urls import resolve, reverse
 from apps.blog.models import Blog
 
 from .models import CostItem, FieldDocument, FinnAd, Plot
-from .seo import BUSINESS, FAQ, PARTNERS, plot_url, site_url
+from .seo import BUSINESS, PARTNERS, faq_items, plot_url, site_url
 from .sitemaps import PUBLIC_PAGES
 
 # nav: the breadcrumbs inside <main> would only repeat the page title
@@ -27,9 +27,10 @@ HEADINGS = {'h1': '#', 'h2': '##', 'h3': '###', 'h4': '####'}
 # (URL name, link text, short description) for the llms.txt link list
 PAGE_SUMMARIES = [
     ('tomter', 'Tomter', 'Hyttetomter til salgs på Brakastølen: priser, hyttegrender, høyde over havet og tomtekart.'),
+    ('hyttetomter_valdres', 'Hyttetomter i Valdres', 'Hva du bør sjekke før du kjøper hyttetomt i Valdres, hva det koster, og ledige tomter på Vaset.'),
     ('hytter', 'Hytter', 'Nøkkelferdige hytter fra Tinde Hytter, Leve Hytter og andre samarbeidspartnere.'),
-    ('om_vaset', 'Om Vaset', 'Om Vaset og Brakastølen: beliggenhet, natur, årstider og avstander.'),
-    ('aktiviteter', 'Aktiviteter', 'Alpint, langrenn og sykkel på Vaset.'),
+    ('om_vaset', 'Om Vaset', 'Om Vaset i Vestre Slidre: veien hit, butikker og servering, natur, årstider og avstander.'),
+    ('aktiviteter', 'Aktiviteter', 'Alpint, langrenn, sykkel, fotturer og fiske på Vaset, med lenker til skiføre og webkamera.'),
     ('om_oss', 'Om oss', 'Om utbygger Tranberg Utvikling AS, hvordan et kjøp foregår, og samarbeidspartnere.'),
     ('nyheter', 'Nyheter', 'Nyheter fra Brakastølen.'),
     ('kontakt', 'Kontakt', 'Be om prospekt eller avtal visning.'),
@@ -146,10 +147,13 @@ def fact_lines():
         f"- Telefon: {b['phone_display']}",
         f"- E-post: {b['email']}",
         f"- Beliggenhet: {b['place_name']}, {b['municipality']} kommune, {b['region']}",
+        f"- Adresse til hyttefeltet: {b['place_street']}, {b['place_postal_code']} {b['place_city']}",
         f"- Forretningsadresse: {b['street']}, {b['postal_code']} {b['city']}",
         f"- Tomter fra: {b['price_from_display']} + omkostninger",
         f"- Høyde: {b['altitude']}",
         f"- Avstand: Fagernes {b['distances']['Fagernes']}, Oslo {b['distances']['Oslo']}",
+        f"- Kjøretid: {', '.join(f'{place} {time}' for place, time in b['drive_times'].items())}",
+        f"- Butikk (Joker Vaset) {b['shop_distance']} unna, Vaset skiheiser {b['ski_centre_distance']} unna",
     ]
 
 
@@ -224,7 +228,7 @@ def build_llms_summary():
     lines.append('')
 
     lines.append('## Ofte stilte spørsmål')
-    for item in FAQ:
+    for item in faq_items():
         lines += [f"### {item['question']}", item['answer'], '']
     return '\n'.join(lines)
 

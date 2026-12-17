@@ -1,5 +1,5 @@
 // Hytter: intro, how a cabin gets built (steps), the two suppliers with photo mosaics,
-// cabins on Brakastølen and the partners as a grid.
+// the finished cabins for sale (FINN), cabins on Brakastølen and the partners as a grid.
 @use '../global/variables' as *;
 
 .build-steps {
@@ -7,6 +7,52 @@
 
   .head-note {
     color: $mutedText;
+  }
+}
+
+// The cabin ads from the dashboard, each card a link to FINN
+.sale-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 24px;
+
+  a {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    height: 100%;
+    padding: 26px 24px;
+    background: $surface;
+    border: 1px solid $border;
+    color: inherit;
+    text-decoration: none;
+    transition: border-color 0.25s ease;
+
+    &:hover { border-color: $accentDeep; }
+  }
+
+  .sale-kind { color: $mutedText; }
+
+  .sale-price {
+    font-family: $fontDisplay;
+    font-size: clamp(22px, 1.7vw, 28px);
+    color: $primaryColor;
+  }
+
+  // Pushed to the bottom, so the links line up when one title is longer
+  .sale-go {
+    margin-top: auto;
+    padding-top: 12px;
+    font-size: 16px;
+    color: $primaryColor;
+
+    &::after {
+      @include arrow-icon;
+      margin-left: 0.3em;
+      color: $accentDeep;
+    }
   }
 }
 
@@ -137,6 +183,10 @@
     }
   }
 
+  .sale-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
   .partner-grid {
     grid-template-columns: repeat(4, 1fr);
   }
@@ -158,7 +208,14 @@
     &.is-flipped .supplier-photos { order: 2; }
   }
 
+  .sale-grid,
   .partner-grid {
     grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sale-grid a {
+    transition: none;
   }
 }

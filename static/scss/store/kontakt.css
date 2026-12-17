@@ -37,6 +37,14 @@
   margin-top: 28px;
   font-size: 16px;
 }
+.contact-section .contact-info .find-us {
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid rgba(17, 26, 29, 0.16);
+}
+.contact-section .contact-info .find-us p {
+  margin: 10px 0 16px;
+}
 .contact-section .contact-info .contact-person {
   margin-bottom: 20px;
   padding-bottom: 20px;

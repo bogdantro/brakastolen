@@ -8,6 +8,9 @@ from django.conf import settings
 from django.templatetags.static import static
 from django.urls import NoReverseMatch, reverse
 
+from .models import CostItem, format_number_decimal
+from .text import format_nok
+
 BUSINESS = {
     # The brand visitors know; the legal company behind it is Tranberg Utvikling AS
     'name': 'Brakastølen',
@@ -17,7 +20,7 @@ BUSINESS = {
     'org_number': '925233498',
     'org_number_display': '925 233 498',
     'description': (
-        'Hyttetomter på Brakastølen, Vaset i Valdres – 900 til 1050 meter over havet, '
+        'Hyttetomter på Brakastølen, Vaset i Vestre Slidre, Valdres – 900 til 1050 meter over havet, '
         'med utsikt mot Jotunheimen og sol fra morgen til kveld. Tomter fra 900 000 kr, '
         'uten byggeklausul, og nøkkelferdige hytter fra utvalgte leverandører.'
     ),
@@ -67,7 +70,18 @@ BUSINESS = {
         'Fagernes': 'ca. 18 km',
         'Oslo': 'ca. 200 km',
     },
-    # No Facebook, Instagram or Google Business profile was found (20.10.2026)
+    # Driving distance and time from Brakastølvegen 112, fastest route (Google Maps, 17.12.2026)
+    'shop_distance': 'ca. 5 km',         # Joker Vaset: 5.3 km
+    'ski_centre_distance': 'ca. 7 km',   # Vaset skiheiser: 6.7 km
+    'drive_times': {
+        'Fagernes': 'rundt en halv time',
+        'Beitostølen': 'rundt en time',
+        'Hemsedal': 'rundt en time',
+        'Oslo': 'litt over tre timer',
+    },
+    # Google has a listing, «Brakastølen hytteområde», but with a wrong phone number (17.12.2026).
+    # Add its address here when the listing is corrected: until then it would tell Google that the
+    # wrong number is ours too.
     'same_as': [],
 }
 
@@ -140,16 +154,57 @@ SUPPLIERS = [
      'Gravemaskin og dumper fra VA Entreprenør i arbeid i et snødekt hyttefelt'),
 ]
 
+# What a one-off total looks like for the cheapest plot. The costs come from Dashboard → Feltinfo;
+# the plot price is BUSINESS['price_from'], which must be raised here when the cheapest plot is sold.
+def price_example():
+    """{'price': '900 000 kr', 'fixed': '90 000 kr', 'percent': '2,5 % dokumentavgift',
+    'percent_amount': '22 500 kr', 'total': '1 012 500 kr'}, or None when the cost table is empty."""
+    costs = list(CostItem.objects.all())
+    fixed = sum(c.amount or 0 for c in costs if c.percent is None)
+    shares = [c for c in costs if c.percent]  # a cost of 0 % would give a line without an amount
+    if not fixed or not shares:
+        return None
+    price = BUSINESS['price_from']
+    total = price + fixed + sum(price * c.percent / 100 for c in shares)
+
+    def nok(amount):
+        # Spaces that never break, so a sentence can't end a line on «1» and go on with «012 500 kr»
+        return format_nok(amount).replace(' ', '\xa0')
+
+    return {
+        'price': nok(price),
+        'fixed': nok(fixed),
+        'percent': ' og '.join(f'{format_number_decimal(c.percent)}\xa0% {c.label.lower()}' for c in shares),
+        'percent_amount': nok(total - price - fixed),
+        'total': nok(total),
+    }
+
+
+# 'about_plots' marks the questions /tomter/ shows as well. Use faq_items(), not this list, on a
+# page: it adds the total price.
 FAQ = [
     {
+        'about_plots': True,
         'question': 'Hva koster en hyttetomt på Brakastølen?',
         'answer': f"Tomtene har pris fra {BUSINESS['price_from_display']} pluss omkostninger. Ta kontakt for prospekt med pris på de ledige tomtene.",
     },
     {
+        'about_plots': True,
         'question': 'Er det byggeklausul på tomtene?',
         'answer': 'Nei, det er ingen byggeklausul på tomtene. Vi bistår likevel gjerne med et nøkkelferdig hytteprosjekt hvis du ønsker det.',
     },
     {
+        # Only what the zoning rules say (§ 0 A, 2020). What is finished at each plot is not
+        # confirmed by the client yet.
+        'about_plots': True,
+        'question': 'Er det vann og avløp på tomtene?',
+        'answer': (
+            'Reguleringsplanen sier at nye hytter skal kobles til offentlig vann og avløp, og at strøm, vei, vann og '
+            'avløp må være på plass før kommunen gir byggetillatelse. Spør oss om hva som er klart på tomten du ser på.'
+        ),
+    },
+    {
+        'about_plots': True,
         'question': 'Hvor høyt ligger tomtene, og hvordan er solforholdene?',
         'answer': 'Alle tomtene ligger 900–1050 meter over havet, med utsikt i 180 grader mot Jotunheimen og sol fra morgen til kveld.',
     },
@@ -169,10 +224,19 @@ FAQ = [
         ),
     },
     {
+        'about_plots': True,
+        'question': 'Hvor lang tid tar det å kjøre til Brakastølen?',
+        'answer': (
+            f"Fra Oslo tar det {BUSINESS['drive_times']['Oslo']}. Fra Fagernes tar det {BUSINESS['drive_times']['Fagernes']}, "
+            f"og fra Beitostølen og Hemsedal {BUSINESS['drive_times']['Hemsedal']}. Det er {BUSINESS['shop_distance']} til "
+            f"butikk på Vaset og {BUSINESS['ski_centre_distance']} til Vaset skiheiser."
+        ),
+    },
+    {
         'question': 'Hva kan man gjøre på Vaset?',
         'answer': (
             'Vaset skiheiser har 9 nedfarter, og løypenettet for langrenn er på ca. 120 km. '
-            'Om sommeren er området et eldorado for sykling og fotturer, med merkede sykkelløyper fra Gomobu.'
+            'Om sommeren kan du sykle rundt Vasetvatnet, følge Mjølkevegen eller gå til toppen av Synet på 1137 moh.'
         ),
     },
     {
@@ -183,6 +247,23 @@ FAQ = [
         ),
     },
 ]
+
+
+def faq_items(about_plots=False):
+    """The questions to show, with the total price worked out from the cost table. about_plots=True
+    gives only those about buying a plot, for /tomter/."""
+    items = [item for item in FAQ if item.get('about_plots') or not about_plots]
+    example = price_example()
+    if example:
+        items.insert(1, {
+            'question': 'Hva blir totalprisen når jeg kjøper tomt?',
+            'answer': (
+                f"I tillegg til tomteprisen kommer {example['fixed']} i engangsavgifter og {example['percent']}. "
+                f"En tomt til {example['price']} koster altså {example['total']} til sammen. "
+                'Kommunens gebyrer når du bygger, kommer utenom.'
+            ),
+        })
+    return items
 
 
 def site_url():
@@ -268,7 +349,7 @@ def place_schema():
         '@type': 'Place',
         '@id': place_id(),
         'name': b['place_name'],
-        'description': 'Hyttefelt på Vaset i Valdres, 900–1050 moh., ved Panoramavegen mellom Valdres og Hemsedal.',
+        'description': 'Hyttefelt på Vaset i Vestre Slidre, Valdres, 900–1050 moh., ved Panoramavegen mellom Valdres og Hemsedal.',
         'address': {
             '@type': 'PostalAddress',
             'streetAddress': b['place_street'],
@@ -328,7 +409,7 @@ def faq_schema(faq=None):
                 'name': item['question'],
                 'acceptedAnswer': {'@type': 'Answer', 'text': item['answer']},
             }
-            for item in (faq or FAQ)
+            for item in (faq or faq_items())
         ],
     }
 
@@ -430,7 +511,7 @@ def plot_schema(plot):
         '@type': 'ItemPage',
         '@id': url + '#webpage',
         'url': url,
-        'name': f"Tomt {plot.number} – hyttetomt på {BUSINESS['place_name']}",
+        'name': f"Tomt {plot.number} – hyttetomt på Vaset i Valdres",
         'inLanguage': 'nb-NO',
         'isPartOf': {'@id': site_url() + '/#website'},
         'mainEntity': {'@id': offer['@id']},

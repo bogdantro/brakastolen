@@ -10,6 +10,10 @@
     margin-top: 48px;
     color: $mutedText;
     max-width: 40em;
+
+    & + .route-text {
+      margin-top: 1em;
+    }
   }
 }
 
@@ -139,8 +143,8 @@
   }
 
   .area-grid {
-    grid-template-columns: repeat(3, 1fr);
-    gap: u(44);
+    grid-template-columns: repeat(4, 1fr);
+    gap: u(36);
   }
 }
 
@@ -154,7 +158,7 @@
   }
 
   .area-grid {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 24px;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px 24px;
   }
 }

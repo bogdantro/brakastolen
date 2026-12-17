@@ -65,8 +65,8 @@ Copy `.env.example` to `.env` and set at least:
 ```bash
 DEBUG=False
 SECRET_KEY=            # python3 -c "import secrets; print(secrets.token_urlsafe(64))"
-ALLOWED_HOSTS=www.xn--brakastlen-6cb.no,xn--brakastlen-6cb.no,www.brakastolen.no,brakastolen.no
-SITE_URL=https://www.xn--brakastlen-6cb.no
+ALLOWED_HOSTS=www.brakastolen.no,brakastolen.no,www.xn--brakastlen-6cb.no,xn--brakastlen-6cb.no
+SITE_URL=https://www.brakastolen.no
 ALLOW_INDEXING=True    # False on a test domain
 SQLITE_PATH=/srv/brakastolen/data/db.sqlite3
 SECURE_HSTS_SECONDS=3600   # the first days live; raise to 31536000 when all is well
@@ -90,7 +90,7 @@ sudo -u brakastolen .venv/bin/python manage.py check --deploy      # only "SECUR
 browsers can cache CSS, JS and images for a year. The site also works without it (files are then
 served straight from `static/`, and the log says which ones once), but run it after every update.
 
-`seed_site` runs `seed_plots`, `seed_field_info` and `seed_blog`. Each only adds what is missing,
+`seed_site` runs `seed_plots`, `seed_field_info`, `seed_blog` and `seed_local_news`. Each only adds what is missing,
 so running it again never overwrites what the client has changed in the dashboard.
 
 ### 4. gunicorn as a service – `/etc/systemd/system/brakastolen.service`
@@ -117,20 +117,21 @@ sudo systemctl daemon-reload && sudo systemctl enable --now brakastolen
 
 ### 5. nginx – `/etc/nginx/sites-available/brakastolen`
 
-The site answers on **one** address, `https://www.xn--brakastlen-6cb.no` (www.brakastølen.no, the same as
-`SITE_URL`). The other three names and plain `http://` get one permanent (301) redirect there, so Google
-sees a single copy of every page instead of four.
+The site answers on **one** address, `https://www.brakastolen.no` (the same as `SITE_URL`). The other three
+names – brakastolen.no and the two ø-addresses, brakastølen.no (`xn--brakastlen-6cb.no`) with and without www –
+and plain `http://` get one permanent (301) redirect there, so Google sees a single copy of every page
+instead of four.
 
-**First time only – the certificate.** Point the four domains' DNS (A records) at the server, then get one
-certificate for all of them while nginx still serves only port 80 (a minimal block that answers the check):
+**First time only – the certificate.** Point the four domains' DNS (A records) at the server, then get the
+certificates while nginx still serves only port 80 (a minimal block that answers the check):
 
 ```bash
 sudo mkdir -p /var/www/certbot
-printf 'server { listen 80; server_name www.xn--brakastlen-6cb.no xn--brakastlen-6cb.no www.brakastolen.no brakastolen.no;\n  location /.well-known/acme-challenge/ { root /var/www/certbot; } }\n' | sudo tee /etc/nginx/sites-available/brakastolen
+printf 'server { listen 80; server_name www.brakastolen.no brakastolen.no www.xn--brakastlen-6cb.no xn--brakastlen-6cb.no;\n  location /.well-known/acme-challenge/ { root /var/www/certbot; } }\n' | sudo tee /etc/nginx/sites-available/brakastolen
 sudo ln -s /etc/nginx/sites-available/brakastolen /etc/nginx/sites-enabled/
 sudo nginx -t && sudo systemctl reload nginx
-sudo certbot certonly --webroot -w /var/www/certbot \
-  -d www.xn--brakastlen-6cb.no -d xn--brakastlen-6cb.no -d www.brakastolen.no -d brakastolen.no
+sudo certbot certonly --webroot -w /var/www/certbot --cert-name brakastolen.no -d brakastolen.no -d www.brakastolen.no
+sudo certbot certonly --webroot -w /var/www/certbot --cert-name xn--brakastlen-6cb.no -d xn--brakastlen-6cb.no -d www.xn--brakastlen-6cb.no
 ```
 
 Then replace the file with the full configuration:
@@ -140,30 +141,38 @@ Then replace the file with the full configuration:
 # The certificate check stays on http, so `certbot renew` keeps working.
 server {
     listen 80;
-    server_name www.xn--brakastlen-6cb.no xn--brakastlen-6cb.no www.brakastolen.no brakastolen.no;
+    server_name www.brakastolen.no brakastolen.no www.xn--brakastlen-6cb.no xn--brakastlen-6cb.no;
 
     location /.well-known/acme-challenge/ { root /var/www/certbot; }
-    location / { return 301 https://www.xn--brakastlen-6cb.no$request_uri; }
+    location / { return 301 https://www.brakastolen.no$request_uri; }
 }
 
-# https on the other three names: one redirect to the real address
+# https on the other three names: one redirect to the real address. Two blocks, because the
+# ø-names have their own certificate – with the wrong one, the browser shows a security warning.
 server {
-    listen 443 ssl;
-    http2 on;
-    server_name xn--brakastlen-6cb.no www.brakastolen.no brakastolen.no;
-    ssl_certificate     /etc/letsencrypt/live/www.xn--brakastlen-6cb.no/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/www.xn--brakastlen-6cb.no/privkey.pem;
+    listen 443 ssl http2;
+    server_name brakastolen.no;
+    ssl_certificate     /etc/letsencrypt/live/brakastolen.no/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/brakastolen.no/privkey.pem;
 
-    return 301 https://www.xn--brakastlen-6cb.no$request_uri;
+    return 301 https://www.brakastolen.no$request_uri;
+}
+
+server {
+    listen 443 ssl http2;
+    server_name xn--brakastlen-6cb.no www.xn--brakastlen-6cb.no;
+    ssl_certificate     /etc/letsencrypt/live/xn--brakastlen-6cb.no/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/xn--brakastlen-6cb.no/privkey.pem;
+
+    return 301 https://www.brakastolen.no$request_uri;
 }
 
 # The site itself
 server {
-    listen 443 ssl;
-    http2 on;
-    server_name www.xn--brakastlen-6cb.no;
-    ssl_certificate     /etc/letsencrypt/live/www.xn--brakastlen-6cb.no/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/www.xn--brakastlen-6cb.no/privkey.pem;
+    listen 443 ssl http2;
+    server_name www.brakastolen.no;
+    ssl_certificate     /etc/letsencrypt/live/brakastolen.no/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/brakastolen.no/privkey.pem;
     client_max_body_size 20m;   # documents and photos uploaded in the dashboard
 
     # Uploads are served by nginx itself – Django doesn't when DEBUG=False
@@ -180,10 +189,23 @@ server {
 
 ```bash
 sudo nginx -t && sudo systemctl reload nginx
-curl -sI http://brakastolen.no/tomter/ | grep -i location     # -> https://www.xn--brakastlen-6cb.no/tomter/
+curl -sI http://brakastolen.no/tomter/ | grep -i location     # -> https://www.brakastolen.no/tomter/
 ```
 
-(nginx older than 1.25: drop the `http2 on;` lines and write `listen 443 ssl http2;` instead.)
+Check every name, with and without https – each line should end in `https://www.brakastolen.no/tomter/`:
+
+```bash
+for host in http://www.brakastolen.no {http,https}://{brakastolen.no,xn--brakastlen-6cb.no,www.xn--brakastlen-6cb.no}; do
+  echo "$host -> $(curl -sI $host/tomter/ | grep -i '^location')"; done
+```
+
+**The live server (checked 17.12.2026)** already has these two certificates, so skip the certbot step. Before you change
+the file, copy it (`sudo cp /etc/nginx/sites-available/brakastolen ~/nginx-before.conf`) and run `sudo certbot certificates`:
+if the folders under `/etc/letsencrypt/live/` have other names, use those in the `ssl_certificate` lines. Keep the paths the
+file has today for `proxy_pass` and `/media/` too. Set `SITE_URL=https://www.brakastolen.no` in `.env` in the same go, and
+restart gunicorn. Then `sudo certbot renew --dry-run` shows that the certificates can still be renewed.
+
+(nginx 1.25 or newer: `listen 443 ssl;` and a line `http2 on;` instead of `listen 443 ssl http2;`.)
 
 Static files (`/static/`) are served by WhiteNoise with content-hashed names and year-long caching – nothing to set up.
 
@@ -199,6 +221,10 @@ sudo -u brakastolen .venv/bin/python manage.py collectstatic --noinput
 sudo -u brakastolen .venv/bin/python manage.py check --deploy
 sudo systemctl restart brakastolen
 ```
+
+Once, with the update of 17.12.2026 (five news posts about prices, building, snow, hikes and roads/water/power):
+`sudo -u brakastolen .venv/bin/python manage.py seed_local_news`. Run it once: posts that
+exist are skipped, but one the client has deleted or given a new title would be published again.
 
 ### 7. Backups (the database and `media/` are not in git)
 

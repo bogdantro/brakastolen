@@ -1,0 +1,184 @@
+// Hyttetomter i Valdres: the six things to check as a grid, the price worked out as a short sum,
+// Vaset in a few words, and the plots that are for sale right now as a list of links.
+@use '../global/variables' as *;
+
+.check-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+
+  li {
+    border-top: 2px solid $accentDeep;
+    padding-top: 20px;
+  }
+
+  p {
+    margin-top: 10px;
+    color: $mutedText;
+    font-size: 18px;
+  }
+
+  a {
+    color: $primaryColor;
+    text-decoration: underline;
+    text-decoration-color: $accent;
+    text-underline-offset: 4px;
+  }
+}
+
+.guide-price {
+  background: $card;
+
+  .price-sum {
+    margin: 28px 0;
+    border-top: 1px solid $border;
+    font-variant-numeric: tabular-nums;
+
+    div {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 20px;
+      padding: 12px 0;
+      border-bottom: 1px solid $border;
+    }
+
+    dt {
+      color: $mutedText;
+    }
+
+    dd {
+      margin: 0;
+      color: $heroText;
+      white-space: nowrap;
+    }
+
+    .is-total {
+      border-bottom-color: $heroText;
+
+      dt, dd {
+        font-weight: 600;
+        color: $heroText;
+      }
+    }
+  }
+}
+
+.guide-plots {
+  border-top: 1px solid $border;
+
+  .circle-link {
+    margin-top: 44px;
+  }
+}
+
+.plot-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  border-top: 1px solid $border;
+
+  li {
+    border-bottom: 1px solid $border;
+  }
+
+  a {
+    display: grid;
+    align-items: baseline;
+    gap: 2px 20px;
+    padding: 16px 0;
+    color: inherit;
+    text-decoration: none;
+
+    &:hover .plot-name {
+      color: $accentDeep;
+    }
+  }
+
+  .plot-name {
+    font-family: $fontDisplay;
+    font-size: 24px;
+    line-height: 1.2;
+    color: $heroText;
+    transition: color 0.25s ease;
+  }
+
+  .plot-meta {
+    color: $mutedText;
+    font-size: 17px;
+  }
+
+  .plot-cost {
+    color: $heroText;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .empty {
+    padding: 20px 0;
+    color: $mutedText;
+  }
+}
+
+@media (max-width: 1139px) {
+  .check-grid {
+    gap: 32px;
+  }
+
+  // Name and price on the first line, size and height under them
+  .plot-links a {
+    grid-template-columns: 1fr auto;
+
+    .plot-meta {
+      grid-row: 2;
+      grid-column: 1 / -1;
+    }
+  }
+}
+
+@media only screen and (min-width: 1140px) {
+  .check-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: u(64) u(56);
+  }
+
+  .plot-links {
+    grid-template-columns: 1fr 1fr;
+    column-gap: u(80);
+
+    a {
+      grid-template-columns: 120px 1fr auto;
+    }
+
+    .empty {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
+// ------------------------------------------------------------
+// Tablet (700–1139 px)
+// ------------------------------------------------------------
+@media (min-width: 700px) and (max-width: 1139px) {
+  .check-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 40px 32px;
+  }
+
+  .plot-links a {
+    grid-template-columns: 120px 1fr auto;
+
+    .plot-meta {
+      grid-row: auto;
+      grid-column: auto;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plot-links .plot-name {
+    transition: none;
+  }
+}

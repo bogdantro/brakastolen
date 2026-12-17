@@ -4,14 +4,15 @@
     python manage.py seed_site --dry-run  # only show what would be added
 
 Runs, in order: seed_plots (the 54 plots with prices, sold status, heights and map outlines),
-seed_field_info (costs, the zoning map, the FINN ad) and seed_blog (the news from the old site).
+seed_field_info (costs, the zoning map, the FINN ad), seed_blog (the news from the old site) and
+seed_local_news (five posts about prices, building, snow and hikes; last, as it uses the costs).
 Each of them only adds what is missing, so it is safe to run again – nothing the client has
 changed in the dashboard is overwritten.
 """
 from django.core.management import call_command
 from django.core.management.base import BaseCommand
 
-SEEDS = ['seed_plots', 'seed_field_info', 'seed_blog']
+SEEDS = ['seed_plots', 'seed_field_info', 'seed_blog', 'seed_local_news']
 
 
 class Command(BaseCommand):

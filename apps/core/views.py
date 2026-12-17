@@ -21,7 +21,7 @@ from .forms import InquiryForm
 from .images import is_variant
 from .ip import client_ip
 from .models import CostItem, FieldDocument, FinnAd, Inquiry, Plot
-from .seo import BUSINESS, FAQ, FEATURED_SUPPLIERS, PARTNERS, SUPPLIERS, site_url
+from .seo import BUSINESS, FEATURED_SUPPLIERS, PARTNERS, SUPPLIERS, faq_items, price_example, site_url
 from .spam import is_signed_form_token
 from .text import format_nok, norwegian_slugify
 from . import zapier
@@ -74,18 +74,24 @@ def hero_images():
     return ['images/hero/' + name for name in files]
 
 
-def field_info():
-    """The facts under the plot map: what comes on top of the plot price, the zoning documents,
-    and every FINN ad – the client's own list plus the plots that have a Finn link – with plots
-    and cabins in separate lists."""
-    costs = list(CostItem.objects.all())
-    fixed = [c for c in costs if c.percent is None]
+def finn_ads():
+    """Every FINN ad to show – the client's own list plus the available plots that have a Finn link –
+    as {'plot': [...], 'cabin': [...]}."""
     ads = {'plot': [], 'cabin': []}
     for ad in FinnAd.objects.filter(is_active=True):
         ads[ad.category].append({'title': ad.title, 'kind': ad.kind, 'price': ad.price_display, 'url': ad.url})
     for plot in Plot.objects.public().available().exclude(finn_url='').select_related('category'):
         ads['plot'].append({'title': f'Hyttetomt {plot.number}', 'kind': ' – '.join(filter(None, ['Tomt', plot.street])),
                             'price': plot.price_display, 'url': plot.finn_url})
+    return ads
+
+
+def field_info():
+    """The facts under the plot map: what comes on top of the plot price, the zoning documents,
+    and every FINN ad, with plots and cabins in separate lists."""
+    costs = list(CostItem.objects.all())
+    fixed = [c for c in costs if c.percent is None]
+    ads = finn_ads()
     return {
         'fixed_costs': fixed,
         'fixed_costs_total': format_nok(sum(c.amount or 0 for c in fixed)),
@@ -120,8 +126,8 @@ HOME_ACTIVITIES = [
     {'anchor': 'langrenn', 'season': 'Vinter', 'title': 'Langrenn', 'fact': '120', 'fact_label': 'km løyper',
      'text': 'Preparerte løyper med to klassiske spor og skøytetrasé – fra lysløype i granskog til snaufjellet innenfor Gomobu.',
      'photo': 'images/misc/langrenn-vaset.jpg', 'alt': 'Preparerte langrennsløyper over snaufjellet ved Vaset'},
-    {'anchor': 'langrenn', 'season': 'Vinter', 'title': 'Skitur til Syni', 'fact': '1137', 'fact_label': 'moh.',
-     'text': 'Gå skiturer på slake vidder – og helt opp på toppen av fjellet «Syni».',
+    {'anchor': 'langrenn', 'season': 'Vinter', 'title': 'Skitur til Synet', 'fact': '1137', 'fact_label': 'moh.',
+     'text': 'Gå skiturer på slake vidder – og helt opp på toppen av Synet (Syni).',
      'photo': 'images/misc/vaset-vinter-svarthvit.jpg', 'alt': 'Vinterfjellet ved Vaset med preparerte skiløyper'},
     {'anchor': 'sykkel', 'season': 'Sommer', 'title': 'Sykkel', 'fact': 'Mjølkevegen', 'fact_label': 'nasjonal sykkelrute',
      'fact_is_word': True,
@@ -138,7 +144,7 @@ def hjemme(request):
         'featured_suppliers': FEATURED_SUPPLIERS,
         'suppliers': SUPPLIERS,
         'activities': HOME_ACTIVITIES,
-        'faq': FAQ,
+        'faq': faq_items(),
         **plot_picker_context(),
     })
 
@@ -149,13 +155,22 @@ def tomter(request):
     return render(request, 'core/tomter.html', {
         'plots': plots,
         'available_plots': plots.filter(status='available').count(),
-        'faq': FAQ[:4],
+        'faq': faq_items(about_plots=True),
+        'price_example': price_example(),
         **plot_picker_context(),
     })
 
 
 def hytter(request):
-    return render(request, 'core/hytter.html', {'partners': PARTNERS})
+    return render(request, 'core/hytter.html', {'partners': PARTNERS, 'cabins_for_sale': finn_ads()['cabin']})
+
+
+def hyttetomter_valdres(request):
+    plots = Plot.objects.public().available().select_related('category')
+    return render(request, 'core/hyttetomter-valdres.html', {
+        'available_plots': sorted(plots, key=lambda plot: natural_key(plot.number)),
+        'price_example': price_example(),
+    })
 
 
 def om_vaset(request):
@@ -220,6 +235,30 @@ def plot_page_description(plot):
     return text
 
 
+# A view that reads on after «Tomten har utsikt …»: a whole direction word, alone or with «mot …».
+# «Sørlig utsikt» and «Nordfjellet» are not.
+COMPASS_VIEW = re.compile(r'(utsikt\s+mot\s|((nord|sør)(øst|vest)?|øst|vest)($|\s+mot\s))', re.IGNORECASE)
+
+
+def plot_page_intro(plot):
+    """The plot in its own words, so the 54 pages are not copies of each other: 'Tomt 11 er en hyttetomt
+    på 1 600 m² ved Brakastølvegen på Brakastølen, ca. 985 moh. Feltet ligger på Vaset …'"""
+    size = f' på {plot.area_display}' if plot.area_m2 else ''
+    street = f' ved {plot.street}' if plot.street else ''
+    # altitude_display ends in «moh.», so that sentence needs no full stop of its own
+    height = f', {plot.altitude_display}' if plot.altitude else '.'
+    sentences = [f'Tomt {plot.number} er en hyttetomt{size}{street} på Brakastølen{height}']
+    view = plot.view_direction.strip().rstrip('.')
+    if COMPASS_VIEW.match(view):  # «Sørvest mot Jotunheimen», «Utsikt mot sør»
+        direction = re.sub(r'^utsikt\s+', '', view, flags=re.IGNORECASE)
+        sentences.append(f'Tomten har utsikt {direction[0].lower()}{direction[1:]}.')
+    elif view:  # anything else the client typed, e.g. «180 grader utsikt»
+        sentences.append(f'Utsikt: {view}.')
+    sentences.append(f"Feltet ligger på Vaset i {BUSINESS['municipality']}, {BUSINESS['shop_distance']} fra butikk og "
+                     'rundt en halv times kjøring fra Fagernes.')
+    return ' '.join(sentences)
+
+
 def find_plot(nummer):
     """The plot whose address part is nummer ('11', 't10', 'T10 ' all find plot T10), or None."""
     wanted = norwegian_slugify(nummer.strip())
@@ -246,6 +285,7 @@ def tomt_detail(request, nummer):
         'map_view_box': plot_map_view_box(plot),
         'page_title': plot_page_title(plot),
         'page_description': plot_page_description(plot),
+        'plot_intro': plot_page_intro(plot),
         'plot_data': plot.as_picker_data(),
         'picker_form': InquiryForm(initial={'interest': 'viewing', 'plot': plot.pk}, auto_id='picker_%s'),
         'field': field_info(),

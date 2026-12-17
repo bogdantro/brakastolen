@@ -146,6 +146,8 @@ class Plot(models.Model):
     altitude = models.PositiveSmallIntegerField('Høyde over havet (moh.)', null=True, blank=True)
     view_direction = models.CharField('Utsikt', max_length=80, blank=True,
                                       help_text='Hvilken vei tomten har utsikt, f.eks. «Sørvest mot Jotunheimen».')
+    photo = models.ImageField('Bilde tatt fra tomten', upload_to='tomter/', blank=True,
+                              help_text='Vis utsikten fra tomten. Bildet vises på tomtens egen side.')
     finn_url = models.URLField('Finn-annonse', blank=True, help_text='Lenke til annonsen for tomten på finn.no.')
     note = models.CharField('Merknad', max_length=200, blank=True)
     # Where the plot sits in the plot picker's map (units of its 720 × 1000 drawing).

@@ -171,6 +171,48 @@ $panel: $surface;
 }
 
 // ------------------------------------------------------------
+// The plot in a few sentences, beside the photo taken from it (when there is one)
+// ------------------------------------------------------------
+.plot-about {
+  background: $card;
+
+  .content {
+    display: grid;
+    gap: 24px;
+  }
+
+  h2 {
+    margin: 0 0 12px;
+    font-family: $fontDisplay;
+    font-weight: 400;
+    font-size: 28px;
+    color: $heroText;
+  }
+
+  p {
+    margin: 0;
+    max-width: 40em;
+    color: $mutedText;
+
+    & + p { margin-top: 1em; }
+  }
+
+  a { color: $primaryColor; }
+
+  .plot-photo {
+    margin: 0;
+
+    img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 3 / 2;
+      object-fit: cover;
+      background: $sand;
+    }
+  }
+}
+
+// ------------------------------------------------------------
 // Costs and documents – as under the plot map
 // ------------------------------------------------------------
 .plot-field {
@@ -331,6 +373,10 @@ $panel: $surface;
     }
   }
 
+  .plot-about {
+    padding: 22px 0;
+  }
+
   .plot-field {
     padding: 18px 0 48px;
 
@@ -358,6 +404,7 @@ $panel: $surface;
     order: 0;
   }
 
+  .plot-about .has-photo,
   .plot-field .field-grid {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
@@ -375,6 +422,16 @@ $panel: $surface;
 
     .plot-info {
       padding: 32px 32px 34px;
+    }
+  }
+
+  .plot-about {
+    padding: u(40) 0;
+
+    .has-photo {
+      grid-template-columns: minmax(340px, 5fr) minmax(0, 6fr);
+      align-items: center;
+      gap: u(48);
     }
   }
 

@@ -35,11 +35,13 @@ Design reference for nav + hero: `docs/design-reference-hero.png`.
 | Distances | ca. 18 km NW of Fagernes, ca. 200 km from Oslo | website |
 | Accountant / auditor | Azets Insight AS / Unic Revisjon AS | brreg |
 | Website made by | Svarthaug Media (svarthaug.com) – WordPress, Uncode theme | footer |
-| Social media | **None found** (no Facebook, Instagram or Google Business profile) | searches |
+| Social media | No Facebook or Instagram found | searches |
+| Google listing | **«Brakastølen hytteområde»** (Eiendomsutvikler, Brakastølvegen 112) – with a **wrong phone number, 48 02 50 00**, and the old web address (17.12.2026) | Google Maps |
 
 **Source differences** (brreg wins):
-- brreg lists the homepage as `www.brakastolen.no`; the site actually runs on **www.brakastølen.no**
-  (`www.xn--brakastlen-6cb.no`), and `brakastolen.no` redirects there. Both domains go in `ALLOWED_HOSTS`.
+- brreg lists the homepage as `www.brakastolen.no`, and that is the new site's one address (`SITE_URL`). The old
+  site ran on www.brakastølen.no (`www.xn--brakastlen-6cb.no`). All four names go in `ALLOWED_HOSTS`, and nginx
+  redirects the other three (README, step 5).
 - The old privacy page names Svarthaug Media as data processor and contact for privacy questions;
   the new privacy page uses the client's own e-mail instead (confirm).
 
@@ -151,7 +153,7 @@ permanent (301) in `config/urls.py` and tested in `RedirectTests`.
 | `/portfolio/<demo>/` (16 pages), `/portfolio_cat/<x>/` (5) | `/hytter/` | theme demo leftovers |
 | `/classic-help-center/`, `/page-404-custom/`, `/page_category/classic/` | `/` | theme demo leftovers |
 
-New pages: `/tomter/`, `/hytter/` (the cabin suppliers, as on the old site), `/om-vaset/`,
+New pages: `/tomter/`, `/hyttetomter-valdres/` (guide for people comparing areas, 17.12.2026), `/hytter/` (the cabin suppliers, as on the old site), `/om-vaset/`,
 `/aktiviteter/`, `/om-oss/`, `/nyheter/` (+ `/nyheter/<id>/<slug>/`), `/kontakt/`, `/personvern/`,
 plus `/sitemap.xml`, `/robots.txt`, `/llms.txt`, `/llms-full.txt`, `/dashboard/`.
 
@@ -298,12 +300,14 @@ the plot table – the client should confirm current status per plot, then enter
 5. **Aerial hero photo**: the file name suggests Haakon Edland took it – confirm the photo credit.
 6. **Logo as SVG**, and a dark version (only a white PNG exists).
 7. **Hero slider photos** – the old slider loads its images by script; ask for the originals.
-8. **Social media / Google Business profile** – none found. Worth creating a Google Business profile.
+8. **Google listing** – «Brakastølen hytteområde» exists, but shows the wrong phone number (48 02 50 00, should be
+   482 58 000) and the old web address. Who controls it? When it is corrected, add its link to `same_as` in `seo.py`.
+   Texts for the listing, the review request and the partner e-mail: `docs/seo-plan-brakastolen.pdf`, sections 6 and 7.
 9. **Altitude**: site says 900–1050 moh., one Finn ad says 950–1050.
 10. ~~**Inquiry e-mails**~~ – decided (22.10.2026): the site sends no e-mail; notices will go through a
     Zapier webhook (not built yet). Every inquiry is saved in the dashboard.
 11. **Hosting provider name** for the privacy page (data processor), and whether Svarthaug Media is still involved.
-12. **Domain**: keep www.brakastølen.no as main (and redirect brakastolen.no), or switch? Email domain is brakastolen.no.
+12. ~~**Domain**~~ – decided (17.12.2026): www.brakastolen.no is the one address; the other three redirect to it.
 13. **Coordinates in the design reference** say "61.1°N 9.1°E" – Brakastølen is ≈ 61.0°N 9.0°E;
     the template uses "61,0° N · 9,0° Ø".
 14. Typo in the design reference: "Mer ennet sted." → used **"Mer enn et sted."**
@@ -325,3 +329,15 @@ the plot table – the client should confirm current status per plot, then enter
     `apps/core/data/documents/`), loaded by `seed_field_info` under «Reguleringsplan».
 22. **Sun conditions**: «Se solforhold på tomten» opens suncalc.org at the plot's position (from the
     plan laid over Kartverket's map, ±30–50 m) – the sun's path through the day, for any date.
+23. **What is ready at each plot** – road, water, sewer, power, fibre? The site only repeats the zoning rules (new cabins
+    must connect to public water and sewer) and what the costs cover. Competitors say it clearly, so it is worth answering.
+24. **Is the road cleared all winter?** Not on the site until the client confirms it.
+25. **Ski runs: 9, 8 or 6?** The site says 9 (kept 17.12.2026), Vaset skiheiser's own site 8, the client's FINN ads 6.
+26. **120 km of ski tracks** – still right? Gomobu says 140, visitvaset.no over 150. The site says «ca. 120».
+27. **Costs** (90 000 kr + 2,5 %) – still up to date? The price examples on the site are worked out from them.
+28. **One photo from each available plot**: Dashboard → Tomter → a plot → «Bilde». Shown on the plot's own page.
+29. **Price of Brakastølvegen 110**: the FINN ad (471023190) says 1 650 000 kr, the website 1 850 000 kr. Which is right?
+30. **Municipal fees**: are the connection fees for water and sewer on top of the 90 000 kr? The cost table has no line for
+    them, so the site says they come when you build.
+31. **«Fra 900 000 kr»**: only plot 64 costs 900 000 kr; the next ones cost 1 000 000 kr. When it is sold, change `price_from`
+    in `seo.py` and the texts with «900 000» (search the templates and the price post).

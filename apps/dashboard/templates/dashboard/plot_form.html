@@ -11,7 +11,7 @@
   {% if plot %}<span class="status-pill status-{{ plot.status }}">{{ plot.get_status_display }}</span>{% endif %}
 </header>
 
-<form method="post" class="plot-edit" novalidate>
+<form method="post" enctype="multipart/form-data" class="plot-edit" novalidate>
   {% csrf_token %}
   {% if form.errors %}<p class="message error" role="alert">Noe må rettes før tomten kan lagres – se feltene merket under.</p>{% endif %}
   {% for error in form.non_field_errors %}<p class="message error">{{ error }}</p>{% endfor %}
@@ -63,6 +63,12 @@
         </datalist>
         {% include 'dashboard/_field.html' with field=form.finn_url %}
         {% if plot.finn_url %}<p class="field-link"><a href="{{ plot.finn_url }}" target="_blank" rel="noopener" class="text-link">Åpne annonsen på FINN</a></p>{% endif %}
+      </section>
+
+      <section class="panel">
+        <h2>Bilde</h2>
+        {% if current_photo %}<img src="{{ current_photo }}" alt="Nåværende bilde" class="current-image">{% endif %}
+        {% include 'dashboard/_field.html' with field=form.photo %}
       </section>
 
       <div class="form-actions">

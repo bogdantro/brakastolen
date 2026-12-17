@@ -2,7 +2,7 @@
 {% load static seo %}
 
 {% block head %}
-{% include 'core/seo.html' with title="Hyttetomter til salgs på Vaset i Valdres | Brakastølen" description="Hyttetomter til salgs på Brakastølen, Vaset: 900–1050 moh., 180 graders utsikt og sol fra morgen til kveld. Fra 900 000 kr, ingen byggeklausul." %}
+{% include 'core/seo.html' with title="Hyttetomter til salgs på Vaset i Valdres | Brakastølen" description="Se kart, pris og størrelse på hyttetomtene på Brakastølen, Vaset i Vestre Slidre. Utsikt i 180 grader og sol fra morgen til kveld. Fra 900 000 kr." %}
 {% endblock %}
 
 {% block schema %}{% schema_plots plots faq %}{% endblock %}
@@ -10,12 +10,12 @@
 {% block content %}
 <link rel="stylesheet" href="{% static 'scss/store/tomter.css' %}">
 
-{% include 'core/page-header.html' with title="Hyttetomter på Brakastølen" lead="Spektakulær utsikt i 180 grader og sol fra morgen til kveld – i mindre hyttegrender 900–1050 meter over havet. Det er ingen byggeklausul på tomtene." image="images/hero/hero-1-tranberg-utvikling-vaset.jpg" image_alt="Flyfoto over hyttegrendene på Brakastølen" crumb="Tomter" %}
+{% include 'core/page-header.html' with title="Hyttetomter til salgs på Vaset i Valdres" lead="Brakastølen i Vestre Slidre har spektakulær utsikt i 180 grader og sol fra morgen til kveld – i mindre hyttegrender 900–1050 meter over havet. Det er ingen byggeklausul på tomtene." image="images/hero/hero-1-tranberg-utvikling-vaset.jpg" image_alt="Flyfoto over hyttegrendene på Brakastølen, Vaset i Vestre Slidre" crumb="Tomter" %}
 
 <section class="plots-intro section" aria-labelledby="plots-intro-title">
   <div class="content split">
     <div class="split-head">
-      <h2 id="plots-intro-title">Velg tomt – bygg som du vil</h2>
+      <h2 id="plots-intro-title">Velg hyttetomt – bygg som du vil</h2>
       <span class="copper-rule" aria-hidden="true"></span>
     </div>
     <div class="prose large">
@@ -40,7 +40,7 @@
 <section class="buy-steps section" aria-labelledby="buy-steps-title">
   <div class="content">
     <div class="section-head">
-      <h2 id="buy-steps-title">Slik kjøper du tomt</h2>
+      <h2 id="buy-steps-title">Slik kjøper du hyttetomt på Brakastølen</h2>
       <p class="head-note">Fra første telefon til egen tomt på fjellet.</p>
     </div>
     <ol class="steps">
@@ -71,11 +71,13 @@
 <section class="plots-area section" aria-labelledby="plots-area-title">
   <div class="content split">
     <div class="split-head">
-      <h2 id="plots-area-title">Hyttefelt på Vaset i Valdres</h2>
+      <h2 id="plots-area-title">Hyttefelt ved Panoramavegen i Vestre Slidre</h2>
       <span class="copper-rule" aria-hidden="true"></span>
     </div>
     <div class="prose large">
       <p>Brakastølen ligger på Vaset i {{ business.municipality }} kommune, høyt og flott ved Panoramavegen mellom Valdres og Hemsedal – {{ business.distances.Fagernes }} nordvest for Fagernes og {{ business.distances.Oslo }} fra Oslo. Her er det åpent og vilt landskap med flott utsyn mot den ville Jotunheimen.</p>
+      <p>Fra Brakastølen er det {{ business.shop_distance }} til Joker Vaset og {{ business.ski_centre_distance }} til Vaset skiheiser. Til Fagernes kjører du på {{ business.drive_times.Fagernes }}, og til Beitostølen og Hemsedal på {{ business.drive_times.Hemsedal }}. Fra Oslo tar turen {{ business.drive_times.Oslo }}.</p>
+      <p>Sammenligner du flere områder? Les hva du bør sjekke før du kjøper <a href="{% url 'hyttetomter_valdres' %}">hyttetomt i Valdres</a>.</p>
       <p>Hyttetomtene til salgs ligger langs Brakastølvegen, Brakastøllie, Nye Øyevegen og Øyebakkin. På oversiden av Brakastølen ligger også Ulven hyttegrend, der langrennssporet går rett forbi feltet.</p>
       <p>Tomtene har pris fra {{ business.price_from_display }} pluss omkostninger. Hva som kommer i tillegg til tomteprisen, står under «Omkostninger» ved tomtekartet – sammen med reguleringsplanen og tomtene som ligger ute på FINN.</p>
       <p>Om vinteren har Vaset ca. 120 km preparerte langrennsløyper og skiheiser med 9 nedfarter. Om sommeren er området et eldorado for sykling, med merkede sykkelløyper fra Gomobu. <a href="{% url 'om_vaset' %}">Les mer om Vaset</a> og <a href="{% url 'aktiviteter' %}">aktivitetene</a>.</p>
@@ -84,10 +86,27 @@
   </div>
 </section>
 
+{% comment %} The total is worked out from the costs in Dashboard → Feltinfo (seo.price_example),
+so it always matches the cost table under the map. Without costs the section is hidden. {% endcomment %}
+{% if price_example %}
+<section class="plots-price section" aria-labelledby="plots-price-title">
+  <div class="content split">
+    <div class="split-head">
+      <h2 id="plots-price-title">Hva koster det å kjøpe hyttetomt på Vaset?</h2>
+      <span class="copper-rule" aria-hidden="true"></span>
+    </div>
+    <div class="prose large">
+      <p>Tomtene på Brakastølen har pris fra {{ price_example.price }}. I tillegg kommer {{ price_example.fixed }} i engangsavgifter og {{ price_example.percent }}. For en tomt til {{ price_example.price }} blir det {{ price_example.total }} til sammen. Engangsavgiftene dekker blant annet anleggsbidrag for strøm, kart og måleforretning, vei og innmelding til Vasetløypene.</p>
+      <p>Reguleringsplanen sier at nye hytter skal kobles til offentlig vann og avløp. Kommunens gebyrer for byggesak og tilkobling kommer når du bygger. Spør oss om hva som er klart på tomten du ser på, eller se <a href="#omkostninger">omkostningene</a> og <a href="#reguleringsplan">reguleringsplanen</a> under tomtekartet.</p>
+    </div>
+  </div>
+</section>
+{% endif %}
+
 <section class="section faq-section" aria-labelledby="tomter-faq-title">
   <div class="content split">
     <div class="split-head">
-      <h2 id="tomter-faq-title">Spørsmål om tomtene</h2>
+      <h2 id="tomter-faq-title">Spørsmål om hyttetomtene på Vaset</h2>
       <span class="copper-rule" aria-hidden="true"></span>
       <div class="faq-contact">
         <p>Finner du ikke svaret?</p>

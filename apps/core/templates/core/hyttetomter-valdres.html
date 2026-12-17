@@ -1,0 +1,115 @@
+{% extends 'core/base.html' %}
+{% load static seo %}
+{% comment %}
+    A guide for people comparing cabin areas in Valdres, with Brakastølen as one clear answer.
+    The price example and the plots come from the database. The building rules are from
+    «Reguleringsbestemmelser for Brakastølen» (2020). View: core.views.hyttetomter_valdres.
+{% endcomment %}
+
+{% block head %}
+{% include 'core/seo.html' with title="Hyttetomter i Valdres – pris og gode råd | Brakastølen" description="Skal du kjøpe hyttetomt i Valdres? Se hva du bør sjekke først, hva som kommer i tillegg til prisen, og hvilke tomter som er ledige på Vaset nå." %}
+{% endblock %}
+
+{% block schema %}{% schema_page "Hyttetomter i Valdres" "Hyttetomter i Valdres" "Hva du bør sjekke før du kjøper hyttetomt i Valdres, hva som kommer i tillegg til prisen, og ledige hyttetomter på Vaset." %}{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'scss/store/hyttetomter-valdres.css' %}">
+
+{% include 'core/page-header.html' with title="Hyttetomter i Valdres" lead="Valdres strekker seg fra skogsåsene i sør til Jotunheimen i nord, og hyttetomtene er like forskjellige som landskapet. Her er det du bør sjekke før du kjøper, og hva du får på Brakastølen på Vaset." image="images/hero/hero-1-tranberg-utvikling-vaset.jpg" image_alt="Flyfoto over hyttefeltet Brakastølen på Vaset i Valdres" crumb="Hyttetomter i Valdres" %}
+
+<section class="section" aria-labelledby="check-title">
+  <div class="content">
+    <div class="section-head">
+      <h2 id="check-title">Hva bør du sjekke før du kjøper hyttetomt?</h2>
+      <p class="head-note">Seks ting som er verdt å spørre om, uansett hvor i Valdres du ser.</p>
+    </div>
+    <ul class="check-grid">
+      <li>
+        <h3>Høyde, sol og utsikt</h3>
+        <p>Høyden over havet påvirker både snøen og naturen rundt hytta. Ser du etter en utsiktstomt, bør du besøke den og se hvor sola står. På Brakastølen kan du også se solforholdene på hver tomt i <a href="{% url 'tomter' %}#tomtevelger">tomtekartet</a>.</p>
+      </li>
+      <li>
+        <h3>Byggeklausul</h3>
+        <p>En byggeklausul kan bestemme når du må bygge, eller hvem du må bygge med. Uten klausul velger du selv.</p>
+      </li>
+      <li>
+        <h3>Vei, vann, avløp og strøm</h3>
+        <p>Spør hva som er ført frem til tomten, hva som er med i prisen, og hva du må betale når du kobler deg til.</p>
+      </li>
+      <li>
+        <h3>Reguleringsplanen</h3>
+        <p>Den bestemmer hvor stort og høyt du kan bygge, og hvordan hytta kan se ut. Les bestemmelsene før du velger hyttemodell.</p>
+      </li>
+      <li>
+        <h3>Avstand til løyper og butikk</h3>
+        <p>Sjekk hvor langt det er til skiløypa, matbutikken og nærmeste by, og hvor lang tid du bruker hjemmefra.</p>
+      </li>
+      <li>
+        <h3>Totalprisen</h3>
+        <p>Dokumentavgift, anleggsbidrag og andre avgifter kan komme i tillegg til tomteprisen. Be om en full oversikt.</p>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<section class="guide-price section" aria-labelledby="price-title">
+  <div class="content split">
+    <div class="split-head">
+      <h2 id="price-title">Hva koster en hyttetomt i Valdres?</h2>
+      <span class="copper-rule" aria-hidden="true"></span>
+    </div>
+    <div class="prose large">
+      <p>I annonser på FINN heter hyttetomtene «fritidstomter». Prisen varierer med beliggenhet, størrelse og hva som er gjort klart på tomten. Se derfor alltid på totalprisen.</p>
+      {% if price_example %}
+      <p>På Brakastølen starter tomtene på {{ price_example.price }}, og med engangsavgifter og {{ price_example.percent }} blir det {{ price_example.total }}. Slik ser regnestykket ut:</p>
+      <dl class="price-sum">
+        <div><dt>Tomt</dt><dd>{{ price_example.price }}</dd></div>
+        <div><dt>Engangsavgifter</dt><dd>{{ price_example.fixed }}</dd></div>
+        <div><dt>{{ price_example.percent|capfirst }}</dt><dd>{{ price_example.percent_amount }}</dd></div>
+        <div class="is-total"><dt>Til sammen</dt><dd>{{ price_example.total }}</dd></div>
+      </dl>
+      <p>Kommunens gebyrer for byggesak og tilkobling til vann og avløp kommer når du bygger. <a href="{% url 'tomter' %}#omkostninger">Se hva engangsavgiftene dekker</a>.</p>
+      {% else %}
+      <p>På Brakastølen starter tomtene på {{ business.price_from_display }} pluss omkostninger. <a href="{% url 'kontakt' %}">Ta kontakt</a> for en full oversikt.</p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="vaset-title">
+  <div class="content split">
+    <div class="split-head">
+      <h2 id="vaset-title">Hyttetomter på Vaset i Vestre Slidre</h2>
+      <span class="copper-rule" aria-hidden="true"></span>
+    </div>
+    <div class="prose large">
+      <p>Brakastølen ligger {{ business.altitude }} ved Panoramavegen, med utsikt mot Jotunheimen og sol fra morgen til kveld. Det er ingen byggeklausul på tomtene. Du kan bygge etter egne tegninger, eller velge en <a href="{% url 'hytter' %}">nøkkelferdig hytte</a>.</p>
+      <p>Reguleringsplanen gir rom for én hytte og inntil to mindre bygg på hver tomt. Byggene kan dekke inntil 18 % av tomten, medregnet parkering. Hyttene skal ha saltak med torv, tre eller skifer, og nye hytter skal kobles til offentlig vann og avløp.</p>
+      <p>Det er {{ business.shop_distance }} til butikk på Vaset og {{ business.ski_centre_distance }} til Vaset skiheiser. Til Fagernes kjører du på {{ business.drive_times.Fagernes }}, og fra Oslo tar turen {{ business.drive_times.Oslo }}. <a href="{% url 'om_vaset' %}">Les mer om Vaset</a> og <a href="{% url 'aktiviteter' %}">hva du kan gjøre der</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="guide-plots section" aria-labelledby="plots-title">
+  <div class="content">
+    <div class="section-head">
+      <h2 id="plots-title">Ledige hyttetomter akkurat nå</h2>
+      <a href="{% url 'tomter' %}#tomtevelger" class="text-link">Se tomtene i kartet</a>
+    </div>
+    <ul class="plot-links">
+      {% for plot in available_plots %}
+      <li>
+        <a href="{{ plot.get_absolute_url }}">
+          <span class="plot-name">Tomt {{ plot.number }}</span>
+          <span class="plot-meta">{{ plot.card_meta }}</span>
+          <span class="plot-cost">{{ plot.price_text }}</span>
+        </a>
+      </li>
+      {% empty %}
+      <li class="empty">Ingen tomter ligger ute akkurat nå. Ta kontakt, så hører du når nye tomter kommer for salg.</li>
+      {% endfor %}
+    </ul>
+    <a href="{% url 'kontakt' %}?interesse=viewing" class="circle-link"><span class="circle" aria-hidden="true">{% include 'core/arrow.svg' %}</span>Avtal visning på Brakastølen</a>
+  </div>
+</section>
+{% endblock %}

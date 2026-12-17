@@ -2,6 +2,7 @@ import re
 from urllib.parse import urlparse
 
 from django import forms
+from django.core.files.uploadedfile import UploadedFile
 from django.utils import timezone
 
 from apps.blog.models import Blog
@@ -81,12 +82,17 @@ def check_map_position(value, size):
     return value
 
 
+MAX_PHOTO_MB = 15  # a phone photo is 3–12 MB and is shrunk when saved; nginx stops uploads over 20 MB
+
+PHOTO_FORMATS = ('JPEG', 'MPO', 'PNG', 'WEBP')  # MPO is what some iPhones call a JPEG
+
+
 class PlotForm(forms.ModelForm):
     price = NokField(label='Pris (kr)', required=False, min_value=0)
 
     class Meta:
         model = Plot
-        fields = ['number', 'street', 'category', 'status', 'area_m2', 'price', 'altitude', 'view_direction', 'finn_url', 'note',
+        fields = ['number', 'street', 'category', 'status', 'area_m2', 'price', 'altitude', 'view_direction', 'photo', 'finn_url', 'note',
                   'map_x', 'map_y', 'map_rotation', 'map_shape']
         widgets = {
             'number': forms.TextInput(attrs={'class': 'input', 'placeholder': 'F.eks. 67'}),
@@ -132,6 +138,16 @@ class PlotForm(forms.ModelForm):
         if value is not None and not 0 <= value <= MAX_ALTITUDE:
             raise forms.ValidationError(f'Skriv høyden i meter over havet, mellom 0 og {format_number(MAX_ALTITUDE)}.')
         return value
+
+    def clean_photo(self):
+        photo = self.cleaned_data.get('photo')
+        # Only a new upload is checked: the photo the plot already has may be missing on disk
+        if isinstance(photo, UploadedFile):
+            if photo.size > MAX_PHOTO_MB * 1024 * 1024:
+                raise forms.ValidationError(f'«{photo.name}» er større enn {MAX_PHOTO_MB} MB. Velg et mindre bilde.')
+            if photo.image.format not in PHOTO_FORMATS:
+                raise forms.ValidationError(f'«{photo.name}» kan ikke vises i nettleseren. Last opp bildet som JPG, PNG eller WebP.')
+        return photo
 
     def clean_map_x(self):
         return check_map_position(self.cleaned_data.get('map_x'), MAP_WIDTH)

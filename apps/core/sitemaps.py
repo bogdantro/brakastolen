@@ -11,7 +11,7 @@ from .models import Plot
 
 # Every public page with a fixed URL. llms.py uses the same list.
 PUBLIC_PAGES = [
-    'hjemme', 'tomter', 'hytter', 'om_vaset', 'aktiviteter',
+    'hjemme', 'tomter', 'hyttetomter_valdres', 'hytter', 'om_vaset', 'aktiviteter',
     'om_oss', 'nyheter', 'kontakt', 'personvern',
 ]
 
@@ -34,13 +34,14 @@ class PageSitemap(SiteSitemap):
         return reverse(item)
 
     def lastmod(self, item):
-        """Only for pages whose content comes from the database: the plot list changes with the plots,
+        """Only for pages whose content comes from the database: the plot lists change with the plots,
         the news list with the posts, the homepage with both. The other pages are plain templates;
         a file date there would only say when the site was last deployed, so they get none."""
         plots_changed = Plot.objects.aggregate(last=Max('updated_at'))['last']
         news_changed = Blog.objects.public().aggregate(last=Max('updated_at'))['last']
         dates = {
             'tomter': [plots_changed],
+            'hyttetomter_valdres': [plots_changed],
             'nyheter': [news_changed],
             'hjemme': [plots_changed, news_changed],
         }.get(item, [])

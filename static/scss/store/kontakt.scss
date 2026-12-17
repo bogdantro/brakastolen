@@ -54,6 +54,16 @@
       font-size: 16px;
     }
 
+    .find-us {
+      margin-top: 32px;
+      padding-top: 24px;
+      border-top: 1px solid $border;
+
+      p {
+        margin: 10px 0 16px;
+      }
+    }
+
     // The land seller: who buyers talk to
     .contact-person {
       margin-bottom: 20px;

@@ -2,20 +2,20 @@
 {% load static seo images %}
 
 {% block head %}
-{% include 'core/seo.html' with title="Nøkkelferdige hytter på Vaset – Tinde og Leve | Brakastølen" description="Prosjekterte hytter skreddersydd for din familie på Vaset i Valdres. Velg tomt og hyttemodell fra Tinde Hytter, Leve Hytter og flere leverandører." %}
+{% include 'core/seo.html' with title="Nøkkelferdige hytter på Vaset i Valdres | Brakastølen" description="Bygg hytte på Vaset i Valdres: nøkkelferdig fra Tinde Hytter, Leve Hytter og flere, eller etter egne tegninger. Velg tomt og modell – vi tar oss av resten." %}
 {% endblock %}
 
-{% block schema %}{% schema_service "Hytter" "Nøkkelferdige hytteprosjekter på Brakastølen, Vaset, sammen med utvalgte norske hytteleverandører." "Nøkkelferdige hytter" %}{% endblock %}
+{% block schema %}{% schema_service "Hytter" "Nøkkelferdige hytteprosjekter på Brakastølen, Vaset i Vestre Slidre, sammen med utvalgte norske hytteleverandører." "Nøkkelferdige hytter" %}{% endblock %}
 
 {% block content %}
 <link rel="stylesheet" href="{% static 'scss/store/hytter.css' %}">
 
-{% include 'core/page-header.html' with title="Hytter skreddersydd for din familie" lead="Velg tomt og hyttemodell – vi tar oss av hele byggeprosessen frem til hytta står ferdig." image="images/projects/tinde-vaset-3992.jpg" image_alt="Spisestue og stue med fjellutsikt i Tinde-hytte på Vaset" crumb="Hytter" %}
+{% include 'core/page-header.html' with title="Nøkkelferdige hytter på Vaset i Valdres" lead="Hytter skreddersydd for din familie. Velg tomt og hyttemodell – vi tar oss av hele byggeprosessen frem til hytta står ferdig." image="images/projects/tinde-vaset-3992.jpg" image_alt="Spisestue og stue med fjellutsikt i Tinde-hytte på Vaset" crumb="Hytter" %}
 
 <section class="cabins-intro section" aria-labelledby="cabins-intro-title">
   <div class="content split">
     <div class="split-head">
-      <h2 id="cabins-intro-title">Nøkkelferdig, eller dine egne tegninger</h2>
+      <h2 id="cabins-intro-title">Bygge hytte på Vaset: nøkkelferdig eller egne tegninger</h2>
       <span class="copper-rule" aria-hidden="true"></span>
     </div>
     <div class="prose large">
@@ -29,7 +29,7 @@
 <section class="build-steps section" aria-labelledby="build-steps-title">
   <div class="content">
     <div class="section-head">
-      <h2 id="build-steps-title">Slik bygger vi hytta di</h2>
+      <h2 id="build-steps-title">Slik bygger vi hytta di på Brakastølen</h2>
       <p class="head-note">Vi tar oss av hele byggeprosessen frem til hytta står ferdig.</p>
     </div>
     <ol class="steps">
@@ -57,6 +57,30 @@
   </div>
 </section>
 
+{% comment %} The cabin ads from the dashboard (Finn-annonser, category «Hytte»). Hidden when there are none. {% endcomment %}
+{% if cabins_for_sale %}
+<section class="cabins-for-sale section" id="til-salgs" aria-labelledby="for-sale-title">
+  <div class="content">
+    <div class="section-head">
+      <h2 id="for-sale-title">Hytter til salgs på Vaset</h2>
+      <p class="head-note">Her er hyttene som ligger ute for salg med tomt på Brakastølen akkurat nå.</p>
+    </div>
+    <ul class="sale-grid">
+      {% for ad in cabins_for_sale %}
+      <li>
+        <a href="{{ ad.url }}" target="_blank" rel="noopener">
+          <h3>{{ ad.title }}</h3>
+          {% if ad.kind %}<span class="sale-kind">{{ ad.kind }}</span>{% endif %}
+          {% if ad.price %}<span class="sale-price">{{ ad.price }}</span>{% endif %}
+          <span class="sale-go">Se annonsen på FINN<span class="visually-hidden"> (åpnes i ny fane)</span></span>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+{% endif %}
+
 <section class="supplier" id="tinde" aria-labelledby="tinde-title">
   <div class="content supplier-grid">
     <div class="supplier-photos" data-reveal>
@@ -68,7 +92,7 @@
     </div>
     <div class="supplier-text">
       <p class="supplier-kicker">Hytteleverandør</p>
-      <h2 id="tinde-title">Tinde Hytter</h2>
+      <h2 id="tinde-title">Tinde Hytter på Brakastølen</h2>
       <p class="tagline">Stedet for dine beste stunder</p>
       <span class="copper-rule" aria-hidden="true"></span>
       <p>Tinde Hytter vet at det finnes like mange tinder som det er mennesker. Derfor har Tinde utviklet gode serier av kvalitetshytter – alle med hver sine særtrekk og egenskaper.</p>
@@ -90,7 +114,7 @@
     </div>
     <div class="supplier-text">
       <p class="supplier-kicker">Hytteleverandør</p>
-      <h2 id="leve-title">Leve Hytter</h2>
+      <h2 id="leve-title">Leve Hytter på Brakastølen</h2>
       <p class="tagline">Tidløst design og solid håndverk</p>
       <span class="copper-rule" aria-hidden="true"></span>
       <p>Leve Hytter lager moderne kvalitetshytter med god arkitektur. Ei hytte skal vare i mange generasjoner – derfor skal den fremstå som tidløs, i motsetning til gammaldags.</p>

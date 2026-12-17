@@ -2,7 +2,7 @@
 {% load static seo %}
 
 {% block head %}
-{% include 'core/seo.html' with title="Kontakt – prospekt og visning av hyttetomter | Brakastølen" description="Be om prospekt på hyttetomter og hytter på Brakastølen, Vaset, eller avtal en personlig visning. Ring 482 58 000 eller send e-post til post@brakastolen.no." %}
+{% include 'core/seo.html' with title="Kontakt – visning av hyttetomter på Vaset | Brakastølen" description="Avtal visning av hyttetomter på Brakastølen, Vaset i Valdres, eller be om prospekt med priser. Ring 482 58 000 eller send e-post til post@brakastolen.no." %}
 {% endblock %}
 
 {% block schema %}{% schema_contact %}{% endblock %}
@@ -10,7 +10,7 @@
 {% block content %}
 <link rel="stylesheet" href="{% static 'scss/store/kontakt.css' %}">
 
-{% include 'core/page-header.html' with title="Kontakt" lead="Er du interessert i ei unik tomt, og/eller et hytteprosjekt på Brakastølen? Be om prospekt, eller avtal en personlig visning." image="images/projects/leve-hytter-ildsted-hellerud.jpg" image_alt="Peis og lune stoler i Leve-hytte" crumb="Kontakt" %}
+{% include 'core/page-header.html' with title="Visning og prospekt på Brakastølen, Vaset" lead="Er du interessert i ei unik tomt, og/eller et hytteprosjekt på Brakastølen? Be om prospekt, eller avtal en personlig visning." image="images/projects/leve-hytter-ildsted-hellerud.jpg" image_alt="Peis og lune stoler i Leve-hytte" crumb="Kontakt" %}
 
 <section class="section contact-section">
   <div class="content contact-grid">
@@ -84,6 +84,11 @@
       <p><a href="tel:{{ business.phone }}" class="big-link">{{ business.phone_display }}</a></p>
       <p><a href="mailto:{{ business.email }}" class="big-link">{{ business.email }}</a></p>
       <p class="small">For visning, kontakt grunneier og utbygger {{ business.company }}.</p>
+      <div class="find-us">
+        <h3>Finn frem til Brakastølen</h3>
+        <p>{{ business.place_street }}, {{ business.place_postal_code }} {{ business.place_city }} – på Vaset i {{ business.municipality }}. Fra Fagernes kjører du E16 og Panoramavegen, {{ business.drive_times.Fagernes }}.</p>
+        <a href="{{ business.maps_url }}" class="text-link" target="_blank" rel="noopener">Se Brakastølen på kartet<span class="visually-hidden"> (åpnes i ny fane)</span></a>
+      </div>
     </aside>
   </div>
 </section>
